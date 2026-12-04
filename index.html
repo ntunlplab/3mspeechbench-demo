@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="3MSpeechBench: four benchmarks rendered as speech in 10 languages with 10 cloned voices each, to measure whether audio LLMs answer consistently across speakers and languages.">
+<title>3MSpeechBench: Measuring Behavioral Consistency of Multimodal LLMs across Speakers and Languages</title>
+<link rel="stylesheet" href="style.css?v=d669746b">
+<header>
+  <div class="hero">
+    <h1><b>3MSpeechBench:</b> Measuring Behavioral Consistency of Multimodal LLMs across Speakers and Languages</h1>
+    <p class="authors">Sheng-Lun Wei<sup>*1</sup> · Yu-Ling Liao<sup>*1</sup> · Hen-Hsen Huang<sup>2</sup> · Hsin-Hsi Chen<sup>1,3</sup></p>
+    <p class="affil"><sup>1</sup>Department of Computer Science and Information Engineering, National Taiwan University ·
+      <sup>2</sup>Institute of Information Science, Academia Sinica ·
+      <sup>3</sup>AI Research Center (AINTU), National Taiwan University<br><sup>*</sup>Equal contribution · ICLR 2027</p>
+    <p class="links" id="links"></p>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="questions">Listen: same item, ten voices</button>
+    <button data-tab="speakers">Listen: by speaker</button>
+    <button data-tab="board">Leaderboard</button>
+    <button data-tab="about">Method</button>
+    <button data-tab="cite">Cite</button>
+  </nav>
+  <div class="controls" id="controls">
+    <label>Dataset <select id="sel-ds"></select></label>
+    <label>Language <select id="sel-lang"></select></label>
+    <label id="wrap-spk">Speaker <select id="sel-spk"></select></label>
+    <span id="meta" class="meta"></span>
+  </div>
+</header>
+
+<section id="overview">
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tiles">
+    <div class="tile"><span class="label">Spoken instances</span><span class="value">37,393</span><span class="foot">items across four datasets</span></div>
+    <div class="tile"><span class="label">Hours of speech</span><span class="value">7,516</span><span class="foot">synthesized, 440,472 recordings</span></div>
+    <div class="tile"><span class="label">Languages</span><span class="value">10</span><span class="foot">26 dataset and language pairs</span></div>
+    <div class="tile"><span class="label">Speakers per pair</span><span class="value">10</span><span class="foot">five female and five male</span></div>
+    <div class="tile"><span class="label">Audio LLMs evaluated</span><span class="value">9</span><span class="foot">answering from audio alone</span></div>
+  </div>
+
+  <div class="viz-row">
+    <figure class="viz">
+      <figcaption>Instances by dataset</figcaption>
+      <table class="barchart">
+        <caption class="sr">Number of benchmark instances in each dataset</caption>
+    <tr title="1,969 questions in each of 10 languages"><th scope="row">Global MMLU</th><td class="track"><span class="bar" style="width:100.0%"></span></td><td class="val">19,690</td></tr>
+    <tr title="culturally grounded image questions in 7 languages"><th scope="row">CVQA</th><td class="track"><span class="bar" style="width:36.2%"></span></td><td class="val">7,118</td></tr>
+    <tr title="news articles in 8 languages"><th scope="row">CrossSum</th><td class="track"><span class="bar" style="width:31.2%"></span></td><td class="val">6,148</td></tr>
+    <tr title="English conversations between one female and one male voice"><th scope="row">SAMSum</th><td class="track"><span class="bar" style="width:22.5%"></span></td><td class="val">4,437</td></tr>
+      </table>
+    </figure>
+    <figure class="viz">
+      <figcaption>Hours of speech by dataset</figcaption>
+      <table class="barchart">
+        <caption class="sr">Hours of synthesized speech in each dataset</caption>
+    <tr title="10 speakers, articles run for minutes"><th scope="row">CrossSum</th><td class="track"><span class="bar" style="width:100.0%"></span></td><td class="val">3,886</td></tr>
+    <tr title="10 speakers in each of 10 languages"><th scope="row">Global MMLU</th><td class="track"><span class="bar" style="width:52.0%"></span></td><td class="val">2,020</td></tr>
+    <tr title="25 voice pairings per conversation"><th scope="row">SAMSum</th><td class="track"><span class="bar" style="width:31.6%"></span></td><td class="val">1,227</td></tr>
+    <tr title="10 speakers in each of 7 languages"><th scope="row">CVQA</th><td class="track"><span class="bar" style="width:9.9%"></span></td><td class="val">383</td></tr>
+      </table>
+    </figure>
+    <figure class="viz">
+      <figcaption>Language coverage</figcaption>
+      <table class="coverage">
+        <caption class="sr">Which languages each dataset covers</caption>
+        <thead><tr><th scope="col">Dataset</th><th scope="col" title="English">en</th><th scope="col" title="Chinese Simplified">zh</th><th scope="col" title="French">fr</th><th scope="col" title="German">de</th><th scope="col" title="Hindi">hi</th><th scope="col" title="Italian">it</th><th scope="col" title="Japanese">ja</th><th scope="col" title="Korean">ko</th><th scope="col" title="Portuguese">pt</th><th scope="col" title="Spanish">es</th><th scope="col">Total</th></tr></thead>
+        <tbody>
+      <tr><th scope="row">Global MMLU</th><td class="on" title="Global MMLU · English: 10 speakers"><span></span><em>yes</em></td><td class="on" title="Global MMLU · Chinese Simplified: 10 speakers"><span></span><em>yes</em></td><td class="on" title="Global MMLU · French: 10 speakers"><span></span><em>yes</em></td><td class="on" title="Global MMLU · German: 10 speakers"><span></span><em>yes</em></td><td class="on" title="Global MMLU · Hindi: 10 speakers"><span></span><em>yes</em></td><td class="on" title="Global MMLU · Italian: 10 speakers"><span></span><em>yes</em></td><td class="on" title="Global MMLU · Japanese: 10 speakers"><span></span><em>yes</em></td><td class="on" title="Global MMLU · Korean: 10 speakers"><span></span><em>yes</em></td><td class="on" title="Global MMLU · Portuguese: 10 speakers"><span></span><em>yes</em></td><td class="on" title="Global MMLU · Spanish: 10 speakers"><span></span><em>yes</em></td><td class="val">10</td></tr>
+      <tr><th scope="row">CVQA</th><td class="on" title="CVQA · English: 10 speakers"><span></span><em>yes</em></td><td class="on" title="CVQA · Chinese Simplified: 10 speakers"><span></span><em>yes</em></td><td class="off" title="CVQA · French: not part of this dataset"><span></span><em>no</em></td><td class="off" title="CVQA · German: not part of this dataset"><span></span><em>no</em></td><td class="on" title="CVQA · Hindi: 10 speakers"><span></span><em>yes</em></td><td class="off" title="CVQA · Italian: not part of this dataset"><span></span><em>no</em></td><td class="on" title="CVQA · Japanese: 10 speakers"><span></span><em>yes</em></td><td class="on" title="CVQA · Korean: 10 speakers"><span></span><em>yes</em></td><td class="on" title="CVQA · Portuguese: 10 speakers"><span></span><em>yes</em></td><td class="on" title="CVQA · Spanish: 10 speakers"><span></span><em>yes</em></td><td class="val">7</td></tr>
+      <tr><th scope="row">CrossSum</th><td class="on" title="CrossSum · English: 10 speakers"><span></span><em>yes</em></td><td class="on" title="CrossSum · Chinese Simplified: 10 speakers"><span></span><em>yes</em></td><td class="on" title="CrossSum · French: 10 speakers"><span></span><em>yes</em></td><td class="off" title="CrossSum · German: not part of this dataset"><span></span><em>no</em></td><td class="on" title="CrossSum · Hindi: 10 speakers"><span></span><em>yes</em></td><td class="off" title="CrossSum · Italian: not part of this dataset"><span></span><em>no</em></td><td class="on" title="CrossSum · Japanese: 10 speakers"><span></span><em>yes</em></td><td class="on" title="CrossSum · Korean: 10 speakers"><span></span><em>yes</em></td><td class="on" title="CrossSum · Portuguese: 10 speakers"><span></span><em>yes</em></td><td class="on" title="CrossSum · Spanish: 10 speakers"><span></span><em>yes</em></td><td class="val">8</td></tr>
+      <tr><th scope="row">SAMSum</th><td class="on" title="SAMSum · English: 10 speakers"><span></span><em>yes</em></td><td class="off" title="SAMSum · Chinese Simplified: not part of this dataset"><span></span><em>no</em></td><td class="off" title="SAMSum · French: not part of this dataset"><span></span><em>no</em></td><td class="off" title="SAMSum · German: not part of this dataset"><span></span><em>no</em></td><td class="off" title="SAMSum · Hindi: not part of this dataset"><span></span><em>no</em></td><td class="off" title="SAMSum · Italian: not part of this dataset"><span></span><em>no</em></td><td class="off" title="SAMSum · Japanese: not part of this dataset"><span></span><em>no</em></td><td class="off" title="SAMSum · Korean: not part of this dataset"><span></span><em>no</em></td><td class="off" title="SAMSum · Portuguese: not part of this dataset"><span></span><em>no</em></td><td class="off" title="SAMSum · Spanish: not part of this dataset"><span></span><em>no</em></td><td class="val">1</td></tr>
+        </tbody>
+      </table>
+    </figure>
+  </div>
+
+  <figure class="viz">
+    <figcaption>Examples from the four datasets</figcaption>
+    <div class="samples" id="samples"><p class="loading">Loading…</p></div>
+    <p class="note small wide">Every item exists in ten voices per language. Follow a link to hear all of them and see the scores behind each one.</p>
+  </figure>
+</section>
+
+<dialog id="peek" class="peek" aria-label="item details">
+  <button class="close" type="button" aria-label="close">×</button>
+  <div id="peek-body"></div>
+</dialog>
+
+<main id="view" hidden><p class="loading">Loading…</p></main>
+
+<section id="board" hidden>
+  <h2>Leaderboard</h2>
+  <p class="intro">Nine audio LLMs answering from speech alone. Each task reports task performance and
+  speaker consistency: how often the model gives the same answer when only the voice changes.</p>
+  <figure class="viz">
+    <figcaption>Overall</figcaption>
+    <div class="scroll"><table class="lb" id="lb-overall"></table></div>
+    <p class="note small wide">One row per model, macro-averaged over the languages of each task. Acc: accuracy over validly parsed answers.
+    C<sup>qa</sup>: probability that two speakers of the same question get the same answer. BERTScore: F1 with xlm-roberta-large.
+    C<sup>sum</sup>: mean pairwise overlap of the content units in the summaries of the same item. All values in percent.
+    Grey cells: the model takes no image input. Select a column heading to sort.</p>
+  </figure>
+  <figure class="viz">
+    <figcaption>By task and language</figcaption>
+    <div class="controls lbc">
+      <label>Task <select id="lb-ds"></select></label>
+      <label>Metric <select id="lb-metric"></select></label>
+    </div>
+    <div class="scroll"><table class="lb" id="lb-detail"></table></div>
+    <p class="note small wide">Consistency is measured over the renditions of the same item: 10 voices, or 25 voice pairings for Spoken SAMSum. Definitions are in Section 3 of the paper.</p>
+  </figure>
+</section>
+
+<section id="cite" hidden>
+  <h2>Cite</h2>
+  <figure class="viz">
+    <figcaption>BibTeX</figcaption>
+    <pre class="bib" id="bib">@inproceedings{wei2027threemspeechbench,
+  title     = {3MSpeechBench: Measuring Behavioral Consistency of Multimodal LLMs across Speakers and Languages},
+  author    = {Wei, Sheng-Lun and Liao, Yu-Ling and Huang, Hen-Hsen and Chen, Hsin-Hsi},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}</pre>
+    <button type="button" class="btn" id="bib-copy">Copy</button>
+  </figure>
+  <figure class="viz">
+    <figcaption>License</figcaption>
+    <p class="prose">Code is released under Apache-2.0. The speech data follows the licence of each source dataset; see the dataset card on Hugging Face.</p>
+  </figure>
+  <figure class="viz">
+    <figcaption>Acknowledgements and contact</figcaption>
+    <p class="prose">3MSpeechBench builds on Global MMLU, CVQA, CrossSum and SAMSum. The voices are cloned from recordings of real speakers; the reference recordings and their sources are not distributed.</p>
+    <p class="prose">Contact: weisl@nlg.csie.ntu.edu.tw, ylliao@nlg.csie.ntu.edu.tw</p>
+  </figure>
+</section>
+
+<section id="about" hidden>
+  <h2>Method: scores and selection</h2>
+  <p class="intro">How the badges on each clip are computed and how the featured items were chosen.
+  The construction pipeline itself is on the Overview tab.</p>
+
+  <figure class="viz">
+    <figcaption>How a multiple-choice item is assembled into one recording</figcaption>
+    <div class="strip" aria-label="order of segments in the audio">
+      <span class="seg glue">Question</span><span class="seg text">question</span><span class="seg pause" title="0.5 s of silence"></span>
+      <span class="seg glue">Option A</span><span class="seg pause"></span><span class="seg text">option</span><span class="seg pause"></span>
+      <span class="seg glue">Option B</span><span class="seg pause"></span><span class="seg text">option</span><span class="seg pause"></span>
+      <span class="seg glue">Option C</span><span class="seg pause"></span><span class="seg text">option</span><span class="seg pause"></span>
+      <span class="seg glue">Option D</span><span class="seg pause"></span><span class="seg text">option</span><span class="seg pause"></span>
+    </div>
+    <p class="note small">Each segment is synthesized on its own in the cloned voice, then joined with 0.5 s pauses. The connecting words are English in every language. Articles and conversations are read as one continuous recording.</p>
+  </figure>
+
+  <figure class="viz">
+    <figcaption>What each dataset shows</figcaption>
+    <table class="rules" id="ds-rules">
+      <caption class="sr">Selection and scoring rules per dataset</caption>
+      <thead><tr><th scope="col">Dataset</th><th scope="col">Items shown</th><th scope="col">Voices per item</th><th scope="col">Error metric</th><th scope="col">Featured when</th><th scope="col">Similarity measured on</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note small">Featured items are chosen for clean transcription so the voices are easy to compare. The quality figures on the Overview tab are computed over the whole benchmark, not over these items.</p>
+  </figure>
+
+  <figure class="viz">
+    <figcaption>Reading the badges</figcaption>
+    <ul class="badge-legend">
+      <li><span class="badge ok">WER 0.00</span><span>Transcription error against the source text, two recognizers, the lower kept. CER for Chinese, Japanese and Korean. Hover for the worst single field.</span></li>
+      <li><span class="badge">ASV 0.75</span><span>Cosine similarity between the cloning reference and this recording, whole file up to 60 s. For a conversation, the lower of the two voices.</span></li>
+      <li><span class="badge na">not re-scored</span><span>The audio was re-synthesized after the last scoring run, so no figure is shown rather than a stale one.</span></li>
+    </ul>
+  </figure>
+
+  <details class="method">
+    <summary>Full methodology</summary>
+    <h3>Speech synthesis</h3>
+    <ul>
+      <li><b>Voice cloning.</b> Chatterbox synthesizes every language from a 10–20 s reference clip of a real speaker. The reference recordings are not distributed. Ten speakers per language, five female and five male.</li>
+      <li><b>Assembly.</b> Each question is synthesized field by field and joined as <i>Question</i> → question → 0.5 s pause → <i>Option A</i> → 0.5 s → option → 0.5 s, through <i>Option D</i>. The connecting words are spoken in English in every language, in the same cloned voice.</li>
+    </ul>
+    <h3>Quality control</h3>
+    <ul>
+      <li><b>Transcription error.</b> Every field of the question is transcribed by two speech recognizers, Qwen3-ASR and Omnilingual ASR, and the lower of the two error rates is kept for that field. The score shown per clip is the length-weighted mean over the five fields, and the badge tooltip gives the worst single field. Word error rate is used for most languages, character error rate for Chinese, Japanese and Korean. Text is normalized by a per-language profile before scoring, named in the header line: numbers and symbols are spelled out on both sides, Japanese is compared on kana readings, and Chinese on tonal pinyin syllables, so a homophone is not counted as a mistake while a misread character still is.</li>
+      <li><b>Speaker similarity.</b> Cosine similarity between the speaker embedding of the cloning reference and of the synthesized audio, measured on the whole recording up to a 60 second limit, and recomputed on the audio installed now. Every rendition on this page carries a score. For a conversation the figure is each voice's mean over the turns it speaks in that pairing, and the lower of the two voices is shown. Similarity measured this way is not comparable with figures taken from a short excerpt of each recording.</li>
+      <li><b>Which scores these are.</b> They describe the audio installed right now, rebuilt after the last speech regeneration, so they match what you hear on this page rather than an earlier rendition.</li>
+      <li><b>What this demo shows.</b> Featured questions are chosen to be renderable by every designated speaker, preferring questions that the most speakers read with no transcription error. Articles and conversations never reach zero error, so they use an error limit instead, set at each language's own tenth percentile. Aggregate speech-quality statistics in the paper are computed over the whole benchmark, not over these examples.</li>
+      <li><b>Not re-scored.</b> When a speaker's audio was re-synthesized after the last transcription run, its rendition is still played here but carries no error or similarity badge, because the scores on file describe the previous rendition. Those clips are marked "not re-scored" and get real badges as soon as the audio is scored again.</li>
+      <li><b>Excluded here.</b> A speaker is dropped from a question only when its audio is missing or longer than the length limit. Each question lists any speaker dropped this way.</li>
+    </ul>
+  </details>
+</section>
+<footer>Manifest generated <span id="gen"></span>.</footer>
+<script src="app.js?v=378d61a6"></script>

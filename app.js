@@ -23,7 +23,7 @@
   // Data arrives as <script> twins rather than fetch(), so the page also works from file:// and
   // behind sandboxing proxies. Every request carries a stamp that changes with the data;
   // build_public.py keeps it in step.
-  const DATA_V = "6a688b9b";
+  const DATA_V = "22f8ab53";
   window.__DEMO_DATA__ = window.__DEMO_DATA__ || {};
   const pending = new Map();
   function loadData(file) {

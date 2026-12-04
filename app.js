@@ -15,11 +15,32 @@
   const url = (p) => esc(encodeURI(p));
 
   // Outbound links. An empty URL renders the button as "coming soon" instead of a dead link.
+  // [label, url, icon]
   const LINKS = [
-    ["Paper", ""],
-    ["Dataset", "https://huggingface.co/datasets/ntunlplab/3MSpeechBench-Lite"],
-    ["Code", "https://github.com/ntunlplab/3mspeechbench"],
+    ["Paper", "", "Paper"],
+    ["3MSpeechBench", "", "Dataset"],
+    ["3MSpeechBench-Lite", "https://huggingface.co/datasets/ntunlplab/3MSpeechBench-Lite", "Dataset"],
+    ["Code", "https://github.com/ntunlplab/3mspeechbench", "Code"],
   ];
+  // Scale of the two releases. Full: paper Table 1 (46,342 instances, 12,096 h; 50 voices per language).
+  // Lite: the 10 designated voices per language, measured on the released audio (dataset card).
+  const RELEASES = {
+    full: { items: 46342, hours: 12096, voices: 500, perLang: 50,
+      byItems: [["Global MMLU", 19690], ["SAMSum", 13386], ["CVQA", 7118], ["CrossSum", 6148]],
+      byHours: [["Global MMLU", 6077], ["CrossSum", 3886], ["SAMSum", 1332], ["CVQA", 801]] },
+    lite: { items: 37393, hours: 7516, voices: 100, perLang: 10,
+      byItems: [["Global MMLU", 19690], ["CVQA", 7118], ["CrossSum", 6148], ["SAMSum", 4437]],
+      byHours: [["CrossSum", 3886], ["Global MMLU", 2020], ["SAMSum", 1227], ["CVQA", 383]] },
+  };
+  const MODEL_ICON = [[/^Qwen/, "qwen"], [/^Voxtral/, "mistral"], [/^Gemma/, "gemma"], [/^Kimi/, "kimi"], [/^Phi/, "microsoft"]];
+  // Brand marks from Simple Icons (CC0): arXiv, Hugging Face, GitHub. They take the button's text colour.
+  const ICON = {
+      "Paper": "M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z",
+      "Dataset": "M1.4446 11.5059c0 1.1021.1673 2.1585.4847 3.1563-.0378-.0028-.0691-.0058-.1058-.0058-.4209 0-.8015.16-1.0704.4512-.3454.3737-.4984.8335-.4316 1.293a1.576 1.576 0 0 0 .2148.5978c-.2319.1864-.4018.4456-.4844.7578-.0646.2448-.131.7543.2149 1.2794a1.4552 1.4552 0 0 0-.0625.1055c-.208.3923-.2207.8372-.0371 1.25.2783.6258.9696 1.1175 2.3126 1.6467.8356.3292 1.5988.5411 1.6056.543 1.1046.2847 2.104.4277 2.969.4277 1.4173 0 2.4754-.3849 3.1525-1.1446 1.538.2651 2.791.1403 3.592.006.6773.7555 1.7332 1.1387 3.1467 1.1387.8649 0 1.8643-.143 2.969-.4278.0068-.0019.77-.2138 1.6056-.543 1.343-.5292 2.0343-1.0208 2.3126-1.6466.1836-.4129.171-.8577-.037-1.25a1.4685 1.4685 0 0 0-.0626-.1056c.346-.525.2795-1.0346.2149-1.2793-.0826-.3122-.2525-.5714-.4844-.7579.11-.1816.1831-.3788.2148-.5977.0669-.4595-.0862-.9193-.4316-1.293-.2688-.2913-.6495-.4513-1.0704-.4513-.0209 0-.0376.0008-.0588.0018.3162-.9966.4846-2.0518.4846-3.1523 0-5.807-4.7362-10.5144-10.5789-10.5144-5.8426 0-10.5788 4.7073-10.5788 10.5144Zm10.5788-9.4831c5.2727 0 9.5476 4.246 9.5476 9.483a9.4201 9.4201 0 0 1-.2696 2.2365c-.0039-.0047-.0079-.011-.0117-.0156-.274-.3255-.6679-.5059-1.1075-.5059-.352 0-.714.1155-1.0763.3438-.2403.1517-.5058.422-.7793.7598-.2534-.3492-.608-.5832-1.0137-.6465a1.5174 1.5174 0 0 0-.2344-.0176c-.9263 0-1.4828.7993-1.6935 1.5177-.1046.2426-.6065 1.3482-1.3614 2.0978-1.1681 1.1601-1.4458 2.3534-.8396 3.6382-.843.1029-1.5836.0927-2.365-.006.5906-1.212.3626-2.4388-.8426-3.6322-.755-.7496-1.2568-1.8552-1.3614-2.0978-.2107-.7184-.7673-1.5177-1.6935-1.5177-.078 0-.1568.0054-.2344.0176-.4057.0633-.7604.2973-1.0137.6465-.2735-.3379-.539-.6081-.7794-.7598-.3622-.2283-.7243-.3438-1.0762-.3438-.4266 0-.8094.171-1.0821.4786a9.4208 9.4208 0 0 1-.2598-2.1936c0-5.237 4.2749-9.483 9.5475-9.483zM8.6443 7.0036c-.4838.0043-.9503.2667-1.1934.7227-.3536.6633-.1006 1.4873.5645 1.84.351.1862.4883-.5261.836-.6485.3107-.1095.841.399 1.0078.086.3536-.6634.1025-1.4874-.5625-1.84a1.3659 1.3659 0 0 0-.6524-.1602Zm6.8403 0c-.2199-.002-.4426.05-.6504.1602-.665.3526-.9181 1.1766-.5645 1.84.1669.313.6971-.1955 1.0079-.086.3476.1224.4867.8347.838.6485.6649-.3527.916-1.1767.5624-1.84-.243-.456-.7096-.7184-1.1934-.7227Zm-9.7565 1.418a.8768.8768 0 0 0-.877.877c0 .4846.3925.877.877.877a.8768.8768 0 0 0 .877-.877.8768.8768 0 0 0-.877-.877zm12.6434 0c-.4845 0-.879.3925-.879.877 0 .4846.3945.877.879.877a.8768.8768 0 0 0 .877-.877.8768.8768 0 0 0-.877-.877zM8.7927 11.459c-.179-.003-.2793.1107-.2793.416 0 .8097.3874 2.125 1.4279 2.924.207-.7123 1.3453-1.2832 1.5079-1.2012.2315.1167.2191.4417.6074.7266.3884-.285.374-.6098.6056-.7266.1627-.082 1.3009.4889 1.5079 1.2012 1.0404-.799 1.4278-2.1144 1.4278-2.924 0-1.2212-1.583.6402-3.5413.6485-1.4686-.0061-2.7266-1.0558-3.2639-1.0645zM4.312 14.4768c.5792.365 1.6964 2.2751 2.1056 3.0177.1371.2488.371.3536.582.3536.4188 0 .7465-.4138.0391-.9395-1.0636-.791-.6914-2.0846-.1836-2.1642a.4302.4302 0 0 1 .0664-.004c.4616 0 .666.7892.666.7892s.5959 1.4898 1.6213 2.508c.942.9356 1.062 1.703.4961 2.6661-.0164-.004-.0159.0236-.1484.2149-.1853.2673-.4322.4688-.7188.6152-.5062.2269-1.1397.2696-1.7833.2696-1.037 0-2.1017-.1824-2.6975-.336-.0293-.0075-3.6505-.9567-3.1916-1.8224.0771-.1454.2033-.2031.3633-.2031.6463 0 1.823.9551 2.3283.9551.113 0 .196-.0865.2285-.2031.2249-.8045-3.2787-1.0522-2.9846-2.1642.0519-.1967.193-.2757.3907-.2754.854 0 2.7704 1.4923 3.172 1.4923.0307 0 .0525-.0085.0645-.0274.2012-.3227.1096-.5865-1.3087-1.4395-1.4182-.8533-2.4315-1.329-1.8653-1.9416.0651-.0707.1574-.1015.2695-.1015.8611.0002 2.8948 1.84 2.8948 1.84s.5487.5683.8809.5683c.0762 0 .1416-.0315.1855-.1054.2355-.3946-2.1858-2.2183-2.3224-2.971-.0926-.51.0641-.7676.3555-.7676-.0006.008.1701-.0285.4942.1759zm16.2257.5918c-.1366.7526-2.5579 2.5764-2.3224 2.9709.044.074.1092.1055.1855.1055.3321 0 .881-.5684.881-.5684s2.0336-1.8397 2.8947-1.84c.1121 0 .2044.0308.2695.1016.5662.6125-.447 1.0882-1.8653 1.9415-1.4183.853-1.51 1.1168-1.3087 1.4396.012.0188.0337.0273.0644.0273.4016 0 2.3181-1.4923 3.1721-1.4923.1977-.0002.3388.0787.3907.2754.294 1.112-3.2095 1.3597-2.9846 2.1642.0325.1166.1156.2032.2285.2032.5054 0 1.682-.9552 2.3283-.9552.16 0 .2862.0577.3633.2032.459.8656-3.1623 1.8149-3.1916 1.8224-.5958.1535-1.6605.336-2.6975.336-.6351 0-1.261-.0409-1.7638-.2599-.2949-.1472-.5488-.3516-.7383-.625-.0411-.0682-.1026-.1476-.1426-.205-.5726-.9679-.455-1.7371.4903-2.676 1.0254-1.0182 1.6212-2.508 1.6212-2.508s.2044-.7891.666-.7891a.4318.4318 0 0 1 .0665.0039c.5078.0796.88 1.3732-.1836 2.1642-.7074.5257-.3797.9395.039.9395.211 0 .445-.1047.5821-.3535.4092-.7426 1.5264-2.6527 2.1056-3.0178.5588-.3524.99-.1816.8497.5918z",
+      "Code": "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12",
+      "BibTeX": "M4 6h6v6c0 3.3-2.2 5.6-5.4 6l-.6-1.8c1.7-.5 2.7-1.6 2.9-3.2H4V6zm10 0h6v6c0 3.3-2.2 5.6-5.4 6l-.6-1.8c1.7-.5 2.7-1.6 2.9-3.2H14V6z"
+  };
+  const icon = (name) => ICON[name] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICON[name]}"/></svg>` : "";
   // Data arrives as <script> twins rather than fetch(), so the page also works from file:// and
   // behind sandboxing proxies. Every request carries a stamp that changes with the data;
   // build_public.py keeps it in step.
@@ -280,14 +301,31 @@
           <span class="track"><span class="bar"></span></span>
         </div>`;
       }).join("");
-      return `<article class="sample">
+      return `<article class="sample" role="tabpanel" data-ds="${esc(d.slug)}">
         <header><div><b>${esc(d.name)}</b><span class="sub">${d.languages.length} language${d.languages.length > 1 ? "s" : ""} · showing ${esc(pretty(l.code))}</span></div></header>
-        <div class="srowhead"><span class="skind">${esc(sampleKind(m, q))}</span><button class="peek-btn" type="button" data-ds="${esc(d.slug)}" data-lang="${esc(l.code)}">View item${q.image ? " and image" : ""}</button></div>
-        <div class="voices">${rows}</div>
+        <div class="srowhead"><span class="skind">${esc(sampleKind(m, q))}</span></div>
+        <div class="sbody"><div class="stext">${q.image ? `<img class="simg2" src="${url(q.image.src)}" width="${q.image.w}" height="${q.image.h}" alt="Image for this question" loading="lazy">` : ""}<div class="spoil" data-open="false"><p class="tx clamp" aria-hidden="true">${transcriptHtmlFor(d.kind, q)}</p><button type="button" class="spoil-btn" aria-pressed="false"><span class="s-on">Listen first. Show the text</span><span class="s-off">Hide the text</span></button></div></div>
+        <div class="voices">${rows}</div></div>
         <a class="more" href="#tab=questions&ds=${esc(d.slug)}&lang=${esc(l.code)}" data-ds="${esc(d.slug)}" data-lang="${esc(l.code)}">All ${q.clips.length} voices with scores<span aria-hidden="true"> →</span></a>
       </article>`;
     }));
     box.innerHTML = cards.join("");
+    // one dataset at a time, switched by a row of tabs
+    const stabs = $("stabs"), panels = [...box.querySelectorAll(".sample")];
+    const setSpoil = (s, open) => {
+      s.dataset.open = String(open); s.querySelector(".tx").setAttribute("aria-hidden", String(!open));
+      s.querySelector(".spoil-btn").setAttribute("aria-pressed", String(open));
+    };
+    box.querySelectorAll(".spoil").forEach((s) => s.querySelector(".spoil-btn").addEventListener("click", () => setSpoil(s, s.dataset.open !== "true")));
+    const show = (slug) => {
+      stopMini();
+      box.querySelectorAll(".spoil").forEach((s) => setSpoil(s, false));
+      panels.forEach((p) => { p.hidden = p.dataset.ds !== slug; });
+      stabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.ds === slug)));
+    };
+    stabs.innerHTML = index.datasets.map((d) => `<button type="button" role="tab" data-ds="${esc(d.slug)}">${esc(d.name)}</button>`).join("");
+    stabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => show(b.dataset.ds)));
+    show(index.datasets[0].slug);
     box.querySelectorAll("a.more").forEach((a) => a.addEventListener("click", (e) => {
       e.preventDefault(); goTo("questions", a.dataset.ds, a.dataset.lang);
     }));
@@ -374,6 +412,7 @@
     lb = await loadData("data/leaderboard.json");
     fill($("lb-ds"), LB_DS, "global_mmlu");
     fillMetrics(); renderOverall(); renderDetail();
+    const ml = $("pop-model-list"); if (ml) ml.innerHTML = lb.models.map((m) => { const ic = MODEL_ICON.find(([re]) => re.test(m)); return `<li>${ic ? `<img src="figs/models/${ic[1]}.svg" alt="" width="18" height="18">` : ""}${esc(m)}</li>`; }).join("");
     $("lb-ds").addEventListener("change", () => { lbSort.detail = null; fillMetrics(); renderDetail(); });
     $("lb-metric").addEventListener("change", renderDetail);
     board.addEventListener("click", (e) => {
@@ -387,10 +426,10 @@
     });
   }
   function initChrome() {
-    $("links").innerHTML = LINKS.map(([name, href]) => href
-      ? `<a class="btn primary" href="${esc(href)}" target="_blank" rel="noopener">${esc(name)}</a>`
-      : `<span class="btn off" title="link will be added at publication">${esc(name)} <small>soon</small></span>`).join("")
-      + `<a class="btn" href="#tab=cite" data-tab="cite">BibTeX</a>`;
+    $("links").innerHTML = LINKS.map(([name, href, ic]) => href
+      ? `<a class="btn primary" href="${esc(href)}" target="_blank" rel="noopener">${icon(ic)}${esc(name)}</a>`
+      : `<span class="btn off" title="link will be added at publication">${icon(ic)}${esc(name)} <small>soon</small></span>`).join("")
+      + `<a class="btn" href="#tab=cite" data-tab="cite">${icon("BibTeX")}BibTeX</a>`;
     $("links").querySelector("[data-tab]").addEventListener("click", (e) => { e.preventDefault(); setTab("cite"); });
     $("bib-copy").addEventListener("click", async () => {
       const text = $("bib").textContent, b = $("bib-copy");
@@ -398,6 +437,146 @@
       catch (_) { const r = document.createRange(); r.selectNodeContents($("bib")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected: press Ctrl+C"; }
       setTimeout(() => { b.textContent = "Copy"; }, 2500);
     });
+  }
+  // ---- stat strip: each figure opens a floating breakdown. Hover previews, click or Enter pins,
+  // Escape or a click elsewhere closes. One popover at a time.
+  // ---- release switch: full benchmark or the Lite subset; fills the stat strip and its breakdowns
+  const fmtN = (n) => n.toLocaleString("en-US");
+  function barsHtml(title, rows) {
+    const max = Math.max(...rows.map((r) => r[1]));
+    return `<figcaption>${title}</figcaption><table class="barchart"><caption class="sr">${title}</caption>${rows.map(([n, v]) =>
+      `<tr><th scope="row">${esc(n)}</th><td class="track"><span class="bar" style="width:${(v / max * 100).toFixed(1)}%"></span></td><td class="val">${fmtN(v)}</td></tr>`).join("")}</table>`;
+  }
+  function voicesHtml(rel) {
+    const full = rel === "full", n = full ? 25 : 5;
+    const person = `<svg viewBox="0 0 16 20" aria-hidden="true"><circle cx="8" cy="5" r="4"/><path d="M0 20v-2a8 8 0 0 1 16 0v2z"/></svg>`;
+    // 25 figures per gender; the first five are the Lite voices
+    const side = (g) => `<div class="vside ${g}"><p class="vcount"><b>${n}</b> ${g}</p><div class="vpeople">${
+      Array.from({ length: 25 }, (_, i) => `<span class="${i < 5 ? "lite" : "rest"}">${person}</span>`).join("")}</div></div>`;
+    const grid = `<div class="pairs" aria-hidden="true"><span></span>${[1, 2, 3, 4, 5].map((m) => `<span class="ph m">M${m}</span>`).join("")}${
+      [1, 2, 3, 4, 5].map((f) => `<span class="ph f">F${f}</span>` + [1, 2, 3, 4, 5].map(() => `<i></i>`).join("")).join("")}</div>`;
+    return `<figcaption>Voices in each language</figcaption>
+      <div class="vfig ${rel}" role="img" aria-label="${n} female and ${n} male voices per language">${side("female")}<span class="vplus">+</span>${side("male")}</div>
+      <p class="poptext vsum"><b>${n * 2}</b> voices per language × <b>10</b> languages = <b>${n * 20}</b> voices</p>
+      <p class="poptext vnote">${full ? "Solid figures are the 10 voices also in 3MSpeechBench-Lite." : "Faded figures are the 40 voices only in the full 3MSpeechBench."}</p>
+      <div class="vconv"><div><p class="poptext"><b>Conversations</b></p><p class="poptext">Spoken SAMSum pairs one female with one male voice: 5 × 5 = <b>25 pairings</b>.</p></div>${grid}</div>`;
+  }
+  let release = "full";
+  function setRelease(rel) {
+    release = rel;
+    const R = RELEASES[rel];
+    document.querySelectorAll(".release button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rel === rel)));
+    $("num-items").textContent = fmtN(R.items); $("num-hours").textContent = fmtN(R.hours); $("num-voices").textContent = fmtN(R.voices);
+    $("fig-items").innerHTML = barsHtml("Instances by dataset", R.byItems);
+    $("fig-hours").innerHTML = barsHtml("Hours of speech by dataset", R.byHours);
+    $("fig-voices").innerHTML = voicesHtml(rel);
+  }
+  // A line that fills its column exactly: find the largest font size that fits (text width moves in
+  // jumps, so search then step down), then spread the last pixels over the word gaps.
+  function fitLine(q, max) {
+    q.style.fontSize = ""; q.style.wordSpacing = "";
+    if (window.matchMedia("(max-width: 760px)").matches) return;   // wraps at a fixed size on phones
+    const box = q.parentElement.clientWidth, width = () => q.getBoundingClientRect().width;
+    let lo = 10, hi = max;
+    for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; q.style.fontSize = mid + "px"; if (width() <= box) lo = mid; else hi = mid; }
+    let size = Math.floor(lo * 10) / 10;
+    q.style.fontSize = size + "px";
+    for (let i = 0; i < 20 && width() > box; i++) { size = Math.round((size - 0.1) * 10) / 10; q.style.fontSize = size + "px"; }
+    const gaps = (q.textContent.trim().match(/ /g) || []).length;
+    if (gaps) q.style.wordSpacing = Math.max(0, (box - width()) / gaps - 0.01).toFixed(3) + "px";
+  }
+  function fitLede() { if ($("lede-q")) fitLine($("lede-q"), 60); if ($("fig1-cap")) fitLine($("fig1-cap"), 40); }
+  // ---- C^qa worked example: ten speakers, click one to cycle its answer
+  function initQaDemo() {
+    const box = $("qa-spk");
+    if (!box) return;
+    let ans = "AAAAAAABBC".split("");
+    const render = () => {
+      box.innerHTML = ans.map((x, i) => `<button type="button" class="qa-b opt-${x}${x === "A" ? " ok" : ""}" data-i="${i}" aria-label="Speaker ${i + 1} answers ${x}; select to change"><span>S${i + 1}</span><b>${x}</b></button>`).join("");
+      const n = {}; ans.forEach((x) => { n[x] = (n[x] || 0) + 1; });
+      const ks = Object.keys(n).sort(), num = ks.reduce((s, k) => s + n[k] * (n[k] - 1), 0);
+      $("qa-acc").textContent = (n.A || 0) * 10 + "%";
+      $("qa-c").textContent = (num / 90 * 100).toFixed(1) + "%";
+      $("qa-calc").innerHTML = `(${ks.map((k) => `${n[k]}·${n[k] - 1}`).join(" + ")}) / (10·9) = ${num} / 90`;
+      document.querySelectorAll(".qa-presets button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === ans.join(""))));
+    };
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest(".qa-b"); if (!b) return;
+      const i = +b.dataset.i; ans[i] = "ABCD"["ABCD".indexOf(ans[i]) + 1] || "A"; render();
+      box.querySelector(`[data-i="${i}"]`).focus();
+    });
+    document.querySelectorAll(".qa-presets button").forEach((b) => b.addEventListener("click", () => { ans = b.dataset.p.split(""); render(); }));
+    render();
+  }
+  // ---- findings: the headline stays; the numbers float in on hover, focus-click pins them
+  function initFindings() {
+    const list = $("findlist");
+    if (!list) return;
+    const btns = [...list.querySelectorAll(".find")];
+    let pinned = null, timer = null;
+    const open = (b) => btns.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); x.nextElementSibling.hidden = !on; });
+    const later = () => { if (!pinned) timer = setTimeout(() => open(null), 180); };
+    const hoverable = window.matchMedia("(hover: hover)").matches;
+    btns.forEach((b) => {
+      b.addEventListener("click", () => { pinned = pinned === b ? null : b; open(pinned); });
+      if (hoverable) {
+        b.addEventListener("pointerenter", () => { clearTimeout(timer); if (!pinned) open(b); });
+        b.addEventListener("pointerleave", later);
+        b.nextElementSibling.addEventListener("pointerenter", () => clearTimeout(timer));
+        b.nextElementSibling.addEventListener("pointerleave", later);
+      }
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && btns.some((x) => x.getAttribute("aria-expanded") === "true")) { const b = pinned; pinned = null; open(null); if (b) b.focus(); } });
+    document.addEventListener("click", (e) => { if (pinned && !list.contains(e.target)) { pinned = null; open(null); } });
+  }
+  function initStats() {
+    initQaDemo();
+    initFindings();
+    document.querySelectorAll(".release button").forEach((b) => b.addEventListener("click", () => setRelease(b.dataset.rel)));
+    setRelease("full");
+    fitLede();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLede);
+    window.addEventListener("load", fitLede);
+    // the script face can arrive after the first fit; refit whenever the question's own width drifts from the column
+    if (document.fonts && document.fonts.load) document.fonts.load('italic 600 30px "Newsreader"').then(fitLede).catch(() => {});
+    if (window.ResizeObserver) {
+      const q = $("lede-q");
+      new ResizeObserver(() => {
+        if (window.matchMedia("(max-width: 760px)").matches) return;
+        if (Math.abs(q.getBoundingClientRect().width - q.parentElement.clientWidth) > 1.5) fitLede();
+      }).observe(q);
+    }
+    window.addEventListener("resize", fitLede);
+    const wrap = $("statwrap");
+    if (!wrap) return;
+    const stats = [...wrap.querySelectorAll(".stat")];
+    let pinned = null, timer = null;
+    const pop = (b) => $("pop-" + b.dataset.pop);
+    const place = (b) => {
+      const p = pop(b), W = wrap.clientWidth, w = Math.min(W, 460);
+      p.style.width = w + "px";
+      p.style.left = Math.max(0, Math.min(b.offsetLeft, W - w)) + "px";
+      const line = wrap.querySelector(".statline");
+      p.style.top = (line.offsetTop + line.offsetHeight + 8) + "px";
+    };
+    const open = (b) => {
+      stats.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); pop(x).hidden = !on; });
+      if (b) place(b);
+    };
+    const hoverable = window.matchMedia("(hover: hover)").matches;
+    stats.forEach((b) => {
+      b.addEventListener("click", () => { pinned = pinned === b ? null : b; open(pinned); });
+      if (hoverable) {
+        b.addEventListener("pointerenter", () => { clearTimeout(timer); if (!pinned) open(b); });
+        b.addEventListener("pointerleave", () => { if (!pinned) timer = setTimeout(() => open(null), 180); });
+        pop(b).addEventListener("pointerenter", () => clearTimeout(timer));
+        pop(b).addEventListener("pointerleave", () => { if (!pinned) timer = setTimeout(() => open(null), 180); });
+      }
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (pinned || stats.some((s) => s.getAttribute("aria-expanded") === "true"))) { const b = pinned; pinned = null; open(null); if (b) b.focus(); } });
+    document.addEventListener("click", (e) => { if (pinned && !wrap.contains(e.target)) { pinned = null; open(null); } });
+    window.addEventListener("resize", () => { const b = stats.find((s) => s.getAttribute("aria-expanded") === "true"); if (b) place(b); });
+    $("pop-board-link").addEventListener("click", (e) => { e.preventDefault(); pinned = null; open(null); setTab("board"); window.scrollTo({ top: 0 }); });
   }
   function setTab(t) {
     tab = t;
@@ -414,6 +593,7 @@
   async function start() {
     index = await loadData("data/index.json");
     initChrome();
+    initStats();
     initBoard().catch((e) => { $("lb-overall").innerHTML = `<caption class="empty">Could not load the leaderboard: ${esc(e)}</caption>`; });
     renderRules();
     renderSamples().catch((e) => { const b = $("samples"); if (b) b.innerHTML = `<p class="empty">${esc(e)}</p>`; });
@@ -423,8 +603,8 @@
     index.datasets.forEach((d) => d.languages.forEach((l) => {
       langs.add(`${d.slug}/${l.code}`); spks.add(`${d.slug}/${l.code}`); clips += l.n_clips; qs += l.n_questions;
     }));
-    $("stats").innerHTML = `On this page you can listen to <b>${qs}</b> items drawn from `
-      + `<b>${langs.size}</b> dataset and language pairs, in <b>${clips}</b> separate renditions.`;
+    $("stats").innerHTML = `Every item exists in ten voices per language. This page plays <b>${qs}</b> items from `
+      + `<b>${langs.size}</b> dataset and language pairs, <b>${clips}</b> recordings in all.`;
     const want = readHash();
     if (want.tab && document.querySelector(`#tabs button[data-tab="${CSS.escape(want.tab)}"]`)) tab = want.tab;
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));

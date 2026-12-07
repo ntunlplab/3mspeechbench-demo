@@ -2,10 +2,14 @@
       --ok:#1a7f37;--bad:#b42318;--na:#8a8a8a;--accent:#2a5bd7;--head:#f3f4f7;
       --series-1:#2a78d6;--grid:#e1e0d9;
       --q1:#86b6ef;--q2:#5598e7;--q3:#2a78d6;--q4:#1c5cab;--q5:#104281;--q6:#0d366b}
-@media (prefers-color-scheme:dark){:root{--bg:#111316;--fg:#e9e9e9;--muted:#9b9b9b;--card:#1b1e23;--line:#2e3238;
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111316;--fg:#e9e9e9;--muted:#9b9b9b;--card:#1b1e23;--line:#2e3238;
       --chip:#232c42;--chipfg:#cbd7ff;--ok:#5fd07a;--bad:#ff7b6b;--na:#8a8a8a;--accent:#7ea2ff;--head:#1f232a;
       --series-1:#3987e5;--grid:#2c2c2a;
       --q1:#cde2fb;--q2:#9ec5f4;--q3:#6da7ec;--q4:#3987e5;--q5:#256abf;--q6:#184f95}}
+:root[data-theme="dark"]{--bg:#111316;--fg:#e9e9e9;--muted:#9b9b9b;--card:#1b1e23;--line:#2e3238;
+      --chip:#232c42;--chipfg:#cbd7ff;--ok:#5fd07a;--bad:#ff7b6b;--na:#8a8a8a;--accent:#7ea2ff;--head:#1f232a;
+      --series-1:#3987e5;--grid:#2c2c2a;
+      --q1:#cde2fb;--q2:#9ec5f4;--q3:#6da7ec;--q4:#3987e5;--q5:#256abf;--q6:#184f95}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif}
@@ -283,9 +287,12 @@ footer{padding:14px 20px 40px;color:var(--muted);font-size:12px}
   --series-1:#4e8a5a;--q1:#d5e4d5;--q2:#bdd3bd;--q3:#8fb596;--q4:#4e8a5a;--q5:#3c7048;--q6:#2a5234;
   --f-display:"Newsreader",Georgia,"Times New Roman",serif;--f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#141513;--fg:#ecebe6;--muted:#a3a29b;--card:#1c1d1a;--line:#30322d;--grid:#2a2c27;--head:#22241f;
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141513;--fg:#ecebe6;--muted:#a3a29b;--card:#1c1d1a;--line:#30322d;--grid:#2a2c27;--head:#22241f;
   --chip:#253028;--chipfg:#c5dcc8;--ok:#8fc79a;--bad:#d69a9a;--na:#8b8a85;--accent:#8fc79a;--accent-soft:#223026;--ink-btn:#ecebe6;
   --series-1:#6fa97b;--q1:#d5e4d5;--q2:#bdd3bd;--q3:#8fb596;--q4:#6fa97b;--q5:#4e8a5a;--q6:#3c7048}}
+:root[data-theme="dark"]{--bg:#141513;--fg:#ecebe6;--muted:#a3a29b;--card:#1c1d1a;--line:#30322d;--grid:#2a2c27;--head:#22241f;
+  --chip:#253028;--chipfg:#c5dcc8;--ok:#8fc79a;--bad:#d69a9a;--na:#8b8a85;--accent:#8fc79a;--accent-soft:#223026;--ink-btn:#ecebe6;
+  --series-1:#6fa97b;--q1:#d5e4d5;--q2:#bdd3bd;--q3:#8fb596;--q4:#6fa97b;--q5:#4e8a5a;--q6:#3c7048}
 body{font-family:var(--f-body);font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
 header{padding-top:56px}
 .hero{max-width:860px;margin-bottom:30px}
@@ -333,8 +340,10 @@ footer{font:400 12px/1.6 var(--f-mono);color:var(--muted);padding-top:26px;paddi
    It is too light for text on the page background (2:1), so text links use --accent, a darker step of the same hue (5:1). */
 :root{--brand:#d6ad83;--brand-ink:#16161a;--accent:#8a5f33;--accent-soft:#f5eadf;--chip:#f5eadf;--chipfg:#6b4a27;
   --series-1:#d6ad83;--q1:#f1dfcc;--q2:#e4c7a6;--q3:#d6ad83;--q4:#b98a5c;--q5:#8a5f33;--q6:#5e3f20}
-@media (prefers-color-scheme:dark){:root{--accent:#e2bd95;--accent-soft:#3a2e22;--chip:#3a2e22;--chipfg:#ecd3b8;
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#e2bd95;--accent-soft:#3a2e22;--chip:#3a2e22;--chipfg:#ecd3b8;
   --series-1:#d6ad83;--q1:#f1dfcc;--q2:#e4c7a6;--q3:#d6ad83;--q4:#b98a5c;--q5:#8a5f33;--q6:#5e3f20}}
+:root[data-theme="dark"]{--accent:#e2bd95;--accent-soft:#3a2e22;--chip:#3a2e22;--chipfg:#ecd3b8;
+  --series-1:#d6ad83;--q1:#f1dfcc;--q2:#e4c7a6;--q3:#d6ad83;--q4:#b98a5c;--q5:#8a5f33;--q6:#5e3f20}
 .eyebrow .tag{background:var(--brand);color:var(--brand-ink)}
 .tabs button.on{border-bottom-color:var(--brand)}
 .btn.primary:hover{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
@@ -572,3 +581,62 @@ h2.sec{font-family:var(--f-display);font-weight:500;font-size:28px;letter-spacin
 
 /* two voice tables side by side need about 1150px; stack them below that */
 @media (max-width:1150px){.two-col{grid-template-columns:1fr}}
+
+/* ---- hero top row, theme switch, affiliations ---- */
+:root{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+.herotop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+.herotop .eyebrow{margin:0}
+.theme-btn{display:inline-flex;align-items:center;gap:7px;font:500 12px/1 var(--f-mono);color:var(--fg);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+.theme-btn:hover{border-color:var(--fg)}
+.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-btn svg{width:15px;height:15px;fill:currentColor}
+.theme-btn .i-sun,.theme-btn.dark .i-moon{display:none}
+.theme-btn.dark .i-sun{display:block}
+ul.affil{list-style:none;padding:0;max-width:none}
+/* ---- leaderboard hover ---- */
+.lb td.num{transition:background .12s,color .12s,transform .12s;cursor:default}
+.lb tbody td.num.colhi:not(.na){background:var(--accent-soft)}
+.lb tbody td.num:not(.na):hover{background:var(--fg);color:var(--bg);font-weight:600;transform:scale(1.08);border-radius:6px;position:relative;z-index:2;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.lb tbody tr:hover th.model{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.lb td.num{transition:none}.lb tbody td.num:not(.na):hover{transform:none}}
+/* ---- C^qa example: the calculation sits on its own line under the two scores, at a fixed height ---- */
+.qa-out .qa-calc{flex:0 0 100%;margin:0;min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vnote{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.hero{max-width:none}
+.hero h1,.hero .authors{max-width:900px}
+
+/* ---- coloured link icons ---- */
+.btn img.ico{width:18px;height:18px}
+.btn .ico-paper{fill:#b31b1b}
+.btn.primary .ico-paper{fill:#ff6b6b}
+.btn .ico-bibtex{fill:var(--accent)}
+/* ---- Spoken SAMSum as a conversation ---- */
+.tx span.dlg{display:flex;flex-direction:column;gap:5px}
+.tx span.turn{display:flex;flex-direction:column;max-width:82%;align-self:flex-start;align-items:flex-start;margin:0;padding:0}
+.tx span.turn.r{align-self:flex-end;align-items:flex-end}
+.tx .turn span.who{font:500 11px/1.4 var(--f-mono);color:var(--muted);margin:8px 2px 3px;display:flex;gap:7px;align-items:baseline;padding:0}
+.tx .turn.r span.who{flex-direction:row-reverse}
+.turn .who i{font-style:normal;font-size:10px;padding:1px 6px;border-radius:999px;color:#16161a}
+.turn.female .who i{background:var(--v-f)} .turn.male .who i{background:var(--v-m);color:#fff}
+.tx .turn span.said{display:inline-block;width:auto;margin:0;font-size:14px;line-height:1.45;padding:7px 12px;border-radius:14px;background:var(--head);border:1px solid var(--line)}
+.tx .turn.l span.said{border-top-left-radius:4px} .tx .turn.r span.said{border-top-right-radius:4px}
+.tx .turn.female span.said{border-color:color-mix(in srgb,var(--v-f) 55%,var(--line))}
+.tx .turn.male span.said{border-color:color-mix(in srgb,var(--v-m) 55%,var(--line))}
+.stext .tx.clamp.isdlg{display:block;-webkit-line-clamp:unset;max-height:380px;overflow-y:auto;padding-right:6px}
+
+/* ---- badge explanations ---- */
+.badge[data-tip]{cursor:help}
+.badge[data-tip]:hover{background:var(--accent-soft)}
+.badge[data-tip]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tipcard{position:fixed;z-index:50;width:min(300px,calc(100vw - 16px));background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  box-shadow:0 12px 32px rgba(22,22,26,.16),0 2px 6px rgba(22,22,26,.08);font-size:13px;line-height:1.5;pointer-events:none}
+.tipcard b{display:block;font-family:var(--f-display);font-weight:500;font-size:16px;margin-bottom:4px}
+.tipcard p{margin:0}
+.tipcard p.d{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font:400 11.5px/1.5 var(--f-mono);color:var(--muted)}
+
+/* ---- model names link to their model pages ---- */
+.mlink{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.mlink:hover{color:var(--accent);text-decoration-color:currentColor}
+.mlink::after{content:"↗";font-size:.8em;margin-left:4px;color:var(--muted)}

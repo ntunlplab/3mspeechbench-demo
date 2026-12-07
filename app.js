@@ -1,9 +1,9 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const selDs = $("sel-ds"), selLang = $("sel-lang"), selSpk = $("sel-spk");
-  const view = $("view"), meta = $("meta"), about = $("about"), wrapSpk = $("wrap-spk");
+  const view = $("view"), meta = $("meta"), wrapSpk = $("wrap-spk");
   const board = $("board"), cite = $("cite");
-  const PANELS = ["overview", "board", "about", "cite"];
+  const PANELS = ["overview", "board", "cite"];
   const overview = $("overview"), controls = $("controls");
   let index = null, current = null, tab = "overview";
 
@@ -32,6 +32,13 @@
       byItems: [["Global MMLU", 19690], ["CVQA", 7118], ["CrossSum", 6148], ["SAMSum", 4437]],
       byHours: [["CrossSum", 3886], ["Global MMLU", 2020], ["SAMSum", 1227], ["CVQA", 383]] },
   };
+  // each model's Hugging Face page
+  const MODEL_URL = {
+    "Qwen3-Omni 30B": "Qwen/Qwen3-Omni-30B-A3B-Instruct", "Voxtral Small 24B": "mistralai/Voxtral-Small-24B-2507", "Voxtral Mini 3B": "mistralai/Voxtral-Mini-3B-2507",
+    "Gemma 4 E4B": "google/gemma-4-E4B-it", "Gemma 4 E2B": "google/gemma-4-E2B-it", "Gemma 3n E4B": "google/gemma-3n-E4B-it", "Gemma 3n E2B": "google/gemma-3n-E2B-it",
+    "Kimi-Audio 7B": "moonshotai/Kimi-Audio-7B-Instruct", "Phi-4-MM": "microsoft/Phi-4-multimodal-instruct",
+  };
+  const modelLink = (m) => MODEL_URL[m] ? `<a class="mlink" href="https://huggingface.co/${MODEL_URL[m]}" target="_blank" rel="noopener" title="${esc(MODEL_URL[m])} on Hugging Face">${esc(m)}</a>` : esc(m);
   const MODEL_ICON = [[/^Qwen/, "qwen"], [/^Voxtral/, "mistral"], [/^Gemma/, "gemma"], [/^Kimi/, "kimi"], [/^Phi/, "microsoft"]];
   // Brand marks from Simple Icons (CC0): arXiv, Hugging Face, GitHub. They take the button's text colour.
   const ICON = {
@@ -40,7 +47,9 @@
       "Code": "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12",
       "BibTeX": "M4 6h6v6c0 3.3-2.2 5.6-5.4 6l-.6-1.8c1.7-.5 2.7-1.6 2.9-3.2H4V6zm10 0h6v6c0 3.3-2.2 5.6-5.4 6l-.6-1.8c1.7-.5 2.7-1.6 2.9-3.2H14V6z"
   };
-  const icon = (name) => ICON[name] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICON[name]}"/></svg>` : "";
+  // brand colours: arXiv red, Hugging Face's own multi-colour mark; GitHub's mark is monochrome by design
+  const icon = (name) => name === "Dataset" ? `<img class="ico" src="figs/icons/huggingface.svg" alt="" width="18" height="18">`
+    : ICON[name] ? `<svg class="ico ico-${name.toLowerCase()}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICON[name]}"/></svg>` : "";
   // Data arrives as <script> twins rather than fetch(), so the page also works from file:// and
   // behind sandboxing proxies. Every request carries a stamp that changes with the data;
   // build_public.py keeps it in step.
@@ -86,13 +95,20 @@
     const a = c.asr, v = c.asv;
     // A clip has no scores between a re-synthesis and the next transcription run. Say so rather
     // than showing a score that describes a previous rendition.
+    const tip = (cls, label, head, body, detail) =>
+      `<span class="badge ${cls}" tabindex="0" data-tip-h="${esc(head)}" data-tip="${esc(body)}"${detail ? ` data-tip-d="${esc(detail)}"` : ""}>${label}</span>`;
+    const ASV_TEXT = "Cosine similarity between this recording and the voice's cloning reference, over the whole file up to 60 s. Higher means closer to the original voice." + (c.pair ? " For a conversation, the lower of the two voices." : "");
     if (!a) {
-      return `<span class="badge na" title="${esc(c.unscored_reason || "no transcription report covers this audio")}">not re-scored</span>`
+      return tip("na", "not re-scored", "Not re-scored", "The audio was re-synthesized after the last scoring run, so no figure is shown rather than a stale one.", c.unscored_reason || "")
         + `<span class="badge">${dur(c.duration_sec)}</span>`;
     }
-    return `<span class="badge ${a.row_max === 0 ? "ok" : ""}" title="${a.n_rows} transcribed fields, worst ${num(a.row_max)}">${a.metric.toUpperCase()} ${num(a.value)}</span>`
-      + (v ? `<span class="badge" title="speaker similarity to the cloning reference">ASV ${v.cosine.toFixed(2)}</span>`
-           : `<span class="badge na" title="not in the scored sample">ASV n/a</span>`)
+    const cer = a.metric.toLowerCase() === "cer";
+    return tip(a.row_max === 0 ? "ok" : "", `${a.metric.toUpperCase()} ${num(a.value)}`,
+        cer ? "CER: character error rate" : "WER: word error rate",
+        `Transcription error against the source text. Two recognizers transcribe the recording and the lower error is kept. 0 means every ${cer ? "character" : "word"} was recognized.` + (cer ? " Used for Chinese, Japanese and Korean." : ""),
+        `This recording: ${a.n_rows} transcribed field${a.n_rows === 1 ? "" : "s"}, worst single field ${num(a.row_max)}.`)
+      + (v ? tip("", `ASV ${v.cosine.toFixed(2)}`, "ASV: speaker similarity", ASV_TEXT, "")
+           : tip("na", "ASV n/a", "ASV: speaker similarity", ASV_TEXT, "This recording is not in the scored sample."))
       + `<span class="badge">${dur(c.duration_sec)}</span>`;
   }
   function questionText(q) {
@@ -134,8 +150,21 @@
     if (f.answer) chips.push(`answer ${f.answer}`);
     return chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("");
   }
+  // Spoken SAMSum: one turn per line, laid out as a chat. The first participant sits on the left,
+  // the second on the right. Each dialogue has one female and one male participant.
+  const DIALOGUE_GENDER = { Tommy: "male", Tara: "female", Ron: "male", Dorothy: "female", Emily: "female", Giorgio: "male" };
+  function dialogueHtml(text) {
+    const turns = text.split("\n").map((l) => l.match(/^([^:]{1,40}):\s*(.*)$/)).filter(Boolean).map((m) => [m[1].trim(), m[2].trim()]);
+    if (!turns.length) return esc(text);
+    const first = turns[0][0];
+    return `<span class="dlg">${turns.map(([who, said], i) => {
+      const g = DIALOGUE_GENDER[who] || "", head = i === 0 || turns[i - 1][0] !== who;
+      return `<span class="turn ${who === first ? "l" : "r"} ${g}">${head ? `<span class="who">${esc(who)}${g ? `<i>${g}</i>` : ""}</span>` : ""}<span class="said">${esc(said)}</span></span>`;
+    }).join("")}</span>`;
+  }
   function transcriptHtml(q) { return transcriptHtmlFor(current.dataset.kind, q); }
   function transcriptHtmlFor(kind, q) {
+    if (kind === "dialogue") return dialogueHtml(q.transcript);
     if (kind !== "mcq" && kind !== "mcq_image") {
       return esc(q.transcript);
     }
@@ -198,7 +227,6 @@
 
   function render() {
     writeHash();
-    about.hidden = tab !== "about";
     overview.hidden = tab !== "overview";
     board.hidden = tab !== "board";
     cite.hidden = tab !== "cite";
@@ -304,7 +332,7 @@
       return `<article class="sample" role="tabpanel" data-ds="${esc(d.slug)}">
         <header><div><b>${esc(d.name)}</b><span class="sub">${d.languages.length} language${d.languages.length > 1 ? "s" : ""} · showing ${esc(pretty(l.code))}</span></div></header>
         <div class="srowhead"><span class="skind">${esc(sampleKind(m, q))}</span></div>
-        <div class="sbody"><div class="stext">${q.image ? `<img class="simg2" src="${url(q.image.src)}" width="${q.image.w}" height="${q.image.h}" alt="Image for this question" loading="lazy">` : ""}<div class="spoil" data-open="false"><p class="tx clamp" aria-hidden="true">${transcriptHtmlFor(d.kind, q)}</p><button type="button" class="spoil-btn" aria-pressed="false"><span class="s-on">Listen first. Show the text</span><span class="s-off">Hide the text</span></button></div></div>
+        <div class="sbody"><div class="stext">${q.image ? `<img class="simg2" src="${url(q.image.src)}" width="${q.image.w}" height="${q.image.h}" alt="Image for this question" loading="lazy">` : ""}<div class="spoil" data-open="true"><p class="tx clamp${d.kind === "dialogue" ? " isdlg" : ""}" aria-hidden="false">${transcriptHtmlFor(d.kind, q)}</p><button type="button" class="spoil-btn" aria-pressed="true"><span class="s-on">Listen first. Show the text</span><span class="s-off">Hide the text</span></button></div></div>
         <div class="voices">${rows}</div></div>
         <a class="more" href="#tab=questions&ds=${esc(d.slug)}&lang=${esc(l.code)}" data-ds="${esc(d.slug)}" data-lang="${esc(l.code)}">All ${q.clips.length} voices with scores<span aria-hidden="true"> →</span></a>
       </article>`;
@@ -319,7 +347,6 @@
     box.querySelectorAll(".spoil").forEach((s) => s.querySelector(".spoil-btn").addEventListener("click", () => setSpoil(s, s.dataset.open !== "true")));
     const show = (slug) => {
       stopMini();
-      box.querySelectorAll(".spoil").forEach((s) => setSpoil(s, false));
       panels.forEach((p) => { p.hidden = p.dataset.ds !== slug; });
       stabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.ds === slug)));
     };
@@ -391,7 +418,7 @@
     $("lb-overall").innerHTML = `<caption class="sr">Performance and speaker consistency of each model on the four tasks</caption>
       <thead><tr><th scope="col" rowspan="2" class="model">Model</th>${LB_DS.map(([, n]) => `<th scope="colgroup" colspan="2" class="grp">${n}</th>`).join("")}</tr>
       <tr>${cols.map(([ds, metric], i) => sortHead("overall", `${ds}|${metric}`, metric === "consistency" ? consLabel(ds) : LB_SHORT[metric], i % 2 ? "" : "gl")).join("")}</tr></thead>
-      <tbody>${sortedModels("overall", val).map((m) => `<tr><th scope="row" class="model">${esc(m)}</th>${cols.map(([ds, metric], i) => cell(val(m, `${ds}|${metric}`), i % 2 ? "" : "gl")).join("")}</tr>`).join("")}</tbody>`;
+      <tbody>${sortedModels("overall", val).map((m) => `<tr><th scope="row" class="model">${modelLink(m)}</th>${cols.map(([ds, metric], i) => cell(val(m, `${ds}|${metric}`), i % 2 ? "" : "gl")).join("")}</tr>`).join("")}</tbody>`;
   }
   function renderDetail() {
     const ds = $("lb-ds").value, metric = $("lb-metric").value, table = lb.scores[ds][metric];
@@ -401,7 +428,7 @@
     const val = (m, col) => table[m]?.[col];
     $("lb-detail").innerHTML = `<caption class="sr">Per-language scores for the selected task and metric</caption>
       <thead><tr><th scope="col" class="model">Model</th>${cols.map((c) => sortHead("detail", c, c === "average" ? "Average" : `<abbr title="${LANG_NAME[c]}">${c}</abbr>`, c === "average" ? "gl" : "")).join("")}</tr></thead>
-      <tbody>${sortedModels("detail", val).map((m) => `<tr><th scope="row" class="model">${esc(m)}</th>${cols.map((c) => cell(val(m, c), c === "average" ? "gl" : "")).join("")}</tr>`).join("")}</tbody>`;
+      <tbody>${sortedModels("detail", val).map((m) => `<tr><th scope="row" class="model">${modelLink(m)}</th>${cols.map((c) => cell(val(m, c), c === "average" ? "gl" : "")).join("")}</tr>`).join("")}</tbody>`;
   }
   function fillMetrics() {
     const ds = $("lb-ds").value, keep = $("lb-metric").value;
@@ -412,7 +439,7 @@
     lb = await loadData("data/leaderboard.json");
     fill($("lb-ds"), LB_DS, "global_mmlu");
     fillMetrics(); renderOverall(); renderDetail();
-    const ml = $("pop-model-list"); if (ml) ml.innerHTML = lb.models.map((m) => { const ic = MODEL_ICON.find(([re]) => re.test(m)); return `<li>${ic ? `<img src="figs/models/${ic[1]}.svg" alt="" width="18" height="18">` : ""}${esc(m)}</li>`; }).join("");
+    const ml = $("pop-model-list"); if (ml) ml.innerHTML = lb.models.map((m) => { const ic = MODEL_ICON.find(([re]) => re.test(m)); return `<li>${ic ? `<img src="figs/models/${ic[1]}.svg" alt="" width="18" height="18">` : ""}${modelLink(m)}</li>`; }).join("");
     $("lb-ds").addEventListener("change", () => { lbSort.detail = null; fillMetrics(); renderDetail(); });
     $("lb-metric").addEventListener("change", renderDetail);
     board.addEventListener("click", (e) => {
@@ -453,13 +480,10 @@
     // 25 figures per gender; the first five are the Lite voices
     const side = (g) => `<div class="vside ${g}"><p class="vcount"><b>${n}</b> ${g}</p><div class="vpeople">${
       Array.from({ length: 25 }, (_, i) => `<span class="${i < 5 ? "lite" : "rest"}">${person}</span>`).join("")}</div></div>`;
-    const grid = `<div class="pairs" aria-hidden="true"><span></span>${[1, 2, 3, 4, 5].map((m) => `<span class="ph m">M${m}</span>`).join("")}${
-      [1, 2, 3, 4, 5].map((f) => `<span class="ph f">F${f}</span>` + [1, 2, 3, 4, 5].map(() => `<i></i>`).join("")).join("")}</div>`;
     return `<figcaption>Voices in each language</figcaption>
       <div class="vfig ${rel}" role="img" aria-label="${n} female and ${n} male voices per language">${side("female")}<span class="vplus">+</span>${side("male")}</div>
       <p class="poptext vsum"><b>${n * 2}</b> voices per language × <b>10</b> languages = <b>${n * 20}</b> voices</p>
-      <p class="poptext vnote">${full ? "Solid figures are the 10 voices also in 3MSpeechBench-Lite." : "Faded figures are the 40 voices only in the full 3MSpeechBench."}</p>
-      <div class="vconv"><div><p class="poptext"><b>Conversations</b></p><p class="poptext">Spoken SAMSum pairs one female with one male voice: 5 × 5 = <b>25 pairings</b>.</p></div>${grid}</div>`;
+      <p class="poptext vnote">${full ? "Solid figures are the 10 voices also in 3MSpeechBench-Lite." : "Faded figures are the 40 voices only in the full 3MSpeechBench."}</p>`;
   }
   let release = "full";
   function setRelease(rel) {
@@ -529,7 +553,55 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && btns.some((x) => x.getAttribute("aria-expanded") === "true")) { const b = pinned; pinned = null; open(null); if (b) b.focus(); } });
     document.addEventListener("click", (e) => { if (pinned && !list.contains(e.target)) { pinned = null; open(null); } });
   }
+  // ---- day / night switch: follows the system until the visitor chooses, then remembers the choice
+  function initTheme() {
+    const btn = $("theme-btn"), root = document.documentElement;
+    if (!btn) return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : mq.matches);
+    const paint = () => { const d = isDark(); btn.classList.toggle("dark", d); $("theme-lab").textContent = d ? "Light" : "Dark"; btn.setAttribute("aria-label", `Switch to ${d ? "light" : "dark"} theme`); };
+    btn.addEventListener("click", () => { const next = isDark() ? "light" : "dark"; root.dataset.theme = next; try { localStorage.setItem("theme", next); } catch (e) { /* stays for this visit */ } paint(); });
+    mq.addEventListener("change", paint);
+    paint();
+  }
+  // ---- leaderboard: the cell under the pointer inverts, its column is tinted
+  function initBoardHover() {
+    document.querySelectorAll("table.lb").forEach((tb) => {
+      let col = -1;
+      const mark = (i) => { if (i === col) return; col = i; tb.querySelectorAll("tbody td.colhi").forEach((c) => c.classList.remove("colhi")); if (i >= 0) tb.querySelectorAll("tbody tr").forEach((r) => { const c = r.cells[i]; if (c && c.classList.contains("num")) c.classList.add("colhi"); }); };
+      tb.addEventListener("pointerover", (e) => { const td = e.target.closest("td.num"); mark(td ? td.cellIndex : -1); });
+      tb.addEventListener("pointerleave", () => mark(-1));
+    });
+  }
+  // ---- badge explanations: one floating card, shown on hover, keyboard focus or tap
+  function initBadgeTips() {
+    const card = document.createElement("div");
+    card.className = "tipcard"; card.setAttribute("role", "tooltip"); card.hidden = true;
+    document.body.appendChild(card);
+    let cur = null;
+    const show = (b) => {
+      cur = b;
+      card.innerHTML = `<b>${esc(b.dataset.tipH)}</b><p>${esc(b.dataset.tip)}</p>${b.dataset.tipD ? `<p class="d">${esc(b.dataset.tipD)}</p>` : ""}`;
+      card.hidden = false;
+      const r = b.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, vw = document.documentElement.clientWidth;
+      const left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8));
+      const above = r.top - h - 10 >= 8;
+      card.style.left = left + "px";
+      card.style.top = (above ? r.top - h - 10 : r.bottom + 10) + "px";
+    };
+    const hide = () => { cur = null; card.hidden = true; };
+    const at = (e) => (e.target.closest ? e.target.closest(".badge[data-tip]") : null);
+    document.addEventListener("pointerover", (e) => { const b = at(e); if (b) show(b); else if (cur && e.pointerType === "mouse") hide(); });
+    document.addEventListener("focusin", (e) => { const b = at(e); if (b) show(b); });
+    document.addEventListener("focusout", hide);
+    document.addEventListener("click", (e) => { const b = at(e); if (b) show(b); else hide(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+    window.addEventListener("scroll", () => { if (cur) show(cur); }, { passive: true });   // follow the badge
+  }
   function initStats() {
+    initBadgeTips();
+    initTheme();
+    initBoardHover();
     initQaDemo();
     initFindings();
     document.querySelectorAll(".release button").forEach((b) => b.addEventListener("click", () => setRelease(b.dataset.rel)));

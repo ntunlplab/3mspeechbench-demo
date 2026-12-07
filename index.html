@@ -4,18 +4,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="3MSpeechBench: four benchmarks rendered as speech in 10 languages with 10 cloned voices each, to measure whether audio LLMs answer consistently across speakers and languages.">
 <title>3MSpeechBench: Measuring Behavioral Consistency of Multimodal LLMs across Speakers and Languages</title>
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,600&display=swap">
-<link rel="stylesheet" href="style.css?v=068adbb9">
+<link rel="stylesheet" href="style.css?v=bda7e5f4">
 <header>
   <div class="hero">
-    <p class="eyebrow"><span class="tag">Benchmark</span><span>ICLR 2027</span><span>4 tasks · 10 languages · 500 voices</span></p>
+    <div class="herotop"><p class="eyebrow"><span class="tag">ICLR 2027</span></p>
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch to dark theme"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="theme-lab">Dark</span></button></div>
     <h1><b>3MSpeechBench:</b> Measuring Behavioral Consistency of Multimodal LLMs across Speakers and Languages</h1>
-    <p class="authors">Sheng-Lun Wei<sup>*1</sup> · Yu-Ling Liao<sup>*1</sup> · Hen-Hsen Huang<sup>2</sup> · Hsin-Hsi Chen<sup>1,3</sup></p>
-    <p class="affil"><sup>1</sup>Department of Computer Science and Information Engineering, National Taiwan University ·
-      <sup>2</sup>Institute of Information Science, Academia Sinica ·
-      <sup>3</sup>AI Research Center (AINTU), National Taiwan University<br><sup>*</sup>Equal contribution</p>
+    <p class="authors">Sheng-Lun Wei<sup>1</sup> · Yu-Ling Liao<sup>1</sup> · Hen-Hsen Huang<sup>2</sup> · Hsin-Hsi Chen<sup>1,3</sup></p>
+    <ul class="affil">
+      <li><sup>1</sup>Department of Computer Science and Information Engineering, National Taiwan University</li>
+      <li><sup>2</sup>Institute of Information Science, Academia Sinica</li>
+      <li><sup>3</sup>AI Research Center (AINTU), National Taiwan University</li>
+    </ul>
     <p class="links" id="links"></p>
   </div>
   <nav class="tabs" id="tabs">
@@ -23,7 +27,6 @@
     <button data-tab="questions">Listen: same item, ten voices</button>
     <button data-tab="speakers">Listen: by speaker</button>
     <button data-tab="board">Leaderboard</button>
-    <button data-tab="about">Method</button>
     <button data-tab="cite">Cite</button>
   </nav>
   <div class="controls" id="controls">
@@ -197,59 +200,5 @@
   </figure>
 </section>
 
-<section id="about" hidden>
-  <h2>Method: scores and selection</h2>
-  <p class="intro">How the badges on each clip are computed and how the featured items were chosen.
-  The construction pipeline itself is on the Overview tab.</p>
-
-  <figure class="viz">
-    <figcaption>How a multiple-choice item is assembled into one recording</figcaption>
-    <div class="strip" aria-label="order of segments in the audio">
-      <span class="seg glue">Question</span><span class="seg text">question</span><span class="seg pause" title="0.5 s of silence"></span>
-      <span class="seg glue">Option A</span><span class="seg pause"></span><span class="seg text">option</span><span class="seg pause"></span>
-      <span class="seg glue">Option B</span><span class="seg pause"></span><span class="seg text">option</span><span class="seg pause"></span>
-      <span class="seg glue">Option C</span><span class="seg pause"></span><span class="seg text">option</span><span class="seg pause"></span>
-      <span class="seg glue">Option D</span><span class="seg pause"></span><span class="seg text">option</span><span class="seg pause"></span>
-    </div>
-    <p class="note small">Each segment is synthesized on its own in the cloned voice, then joined with 0.5 s pauses. The connecting words are English in every language. Articles and conversations are read as one continuous recording.</p>
-  </figure>
-
-  <figure class="viz">
-    <figcaption>What each dataset shows</figcaption>
-    <table class="rules" id="ds-rules">
-      <caption class="sr">Selection and scoring rules per dataset</caption>
-      <thead><tr><th scope="col">Dataset</th><th scope="col">Items shown</th><th scope="col">Voices per item</th><th scope="col">Error metric</th><th scope="col">Featured when</th><th scope="col">Similarity measured on</th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <p class="note small">Featured items are chosen for clean transcription so the voices are easy to compare. The quality figures on the Overview tab are computed over the whole benchmark, not over these items.</p>
-  </figure>
-
-  <figure class="viz">
-    <figcaption>Reading the badges</figcaption>
-    <ul class="badge-legend">
-      <li><span class="badge ok">WER 0.00</span><span>Transcription error against the source text, two recognizers, the lower kept. CER for Chinese, Japanese and Korean. Hover for the worst single field.</span></li>
-      <li><span class="badge">ASV 0.75</span><span>Cosine similarity between the cloning reference and this recording, whole file up to 60 s. For a conversation, the lower of the two voices.</span></li>
-      <li><span class="badge na">not re-scored</span><span>The audio was re-synthesized after the last scoring run, so no figure is shown rather than a stale one.</span></li>
-    </ul>
-  </figure>
-
-  <details class="method">
-    <summary>Full methodology</summary>
-    <h3>Speech synthesis</h3>
-    <ul>
-      <li><b>Voice cloning.</b> Chatterbox synthesizes every language from a 10–20 s reference clip of a real speaker. The reference recordings are not distributed. Ten speakers per language, five female and five male.</li>
-      <li><b>Assembly.</b> Each question is synthesized field by field and joined as <i>Question</i> → question → 0.5 s pause → <i>Option A</i> → 0.5 s → option → 0.5 s, through <i>Option D</i>. The connecting words are spoken in English in every language, in the same cloned voice.</li>
-    </ul>
-    <h3>Quality control</h3>
-    <ul>
-      <li><b>Transcription error.</b> Every field of the question is transcribed by two speech recognizers, Qwen3-ASR and Omnilingual ASR, and the lower of the two error rates is kept for that field. The score shown per clip is the length-weighted mean over the five fields, and the badge tooltip gives the worst single field. Word error rate is used for most languages, character error rate for Chinese, Japanese and Korean. Text is normalized by a per-language profile before scoring, named in the header line: numbers and symbols are spelled out on both sides, Japanese is compared on kana readings, and Chinese on tonal pinyin syllables, so a homophone is not counted as a mistake while a misread character still is.</li>
-      <li><b>Speaker similarity.</b> Cosine similarity between the speaker embedding of the cloning reference and of the synthesized audio, measured on the whole recording up to a 60 second limit, and recomputed on the audio installed now. Every rendition on this page carries a score. For a conversation the figure is each voice's mean over the turns it speaks in that pairing, and the lower of the two voices is shown. Similarity measured this way is not comparable with figures taken from a short excerpt of each recording.</li>
-      <li><b>Which scores these are.</b> They describe the audio installed right now, rebuilt after the last speech regeneration, so they match what you hear on this page rather than an earlier rendition.</li>
-      <li><b>What this demo shows.</b> Featured questions are chosen to be renderable by every designated speaker, preferring questions that the most speakers read with no transcription error. Articles and conversations never reach zero error, so they use an error limit instead, set at each language's own tenth percentile. Aggregate speech-quality statistics in the paper are computed over the whole benchmark, not over these examples.</li>
-      <li><b>Not re-scored.</b> When a speaker's audio was re-synthesized after the last transcription run, its rendition is still played here but carries no error or similarity badge, because the scores on file describe the previous rendition. Those clips are marked "not re-scored" and get real badges as soon as the audio is scored again.</li>
-      <li><b>Excluded here.</b> A speaker is dropped from a question only when its audio is missing or longer than the length limit. Each question lists any speaker dropped this way.</li>
-    </ul>
-  </details>
-</section>
 <footer>Manifest generated <span id="gen"></span>.</footer>
-<script src="app.js?v=b71ccbe8"></script>
+<script src="app.js?v=82ef34cf"></script>

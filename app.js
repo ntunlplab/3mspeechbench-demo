@@ -25,12 +25,12 @@
   // Scale of the two releases. Full: paper Table 1 (46,342 instances, 12,096 h; 50 voices per language).
   // Lite: the 10 designated voices per language, measured on the released audio (dataset card).
   const RELEASES = {
-    full: { items: 49302, hours: 12096, voices: 550, perLang: 50,
-      byItems: [["Global MMLU", 21659], ["SAMSum", 13386], ["CVQA", 7641], ["CrossSum", 6616]],
+    full: { items: 49301, hours: 12096, voices: 550, perLang: 50,
+      byItems: [["Global MMLU", 21658], ["SAMSum", 13386], ["CVQA", 7641], ["CrossSum", 6616]],
       byHours: [["Global MMLU", 6077], ["CrossSum", 3886], ["SAMSum", 1332], ["CVQA", 801]] },
-    lite: { items: 40353, hours: 7516, voices: 110, perLang: 10,
-      byItems: [["Global MMLU", 21659], ["CVQA", 7641], ["CrossSum", 6616], ["SAMSum", 4437]],
-      byHours: [["CrossSum", 3886], ["Global MMLU", 2020], ["SAMSum", 1227], ["CVQA", 383]] },
+    lite: { items: 40352, hours: 7932, voices: 110, perLang: 10,
+      byItems: [["Global MMLU", 21658], ["CVQA", 7641], ["CrossSum", 6616], ["SAMSum", 4437]],
+      byHours: [["CrossSum", 4143], ["Global MMLU", 2161], ["SAMSum", 1227], ["CVQA", 401]] },
   };
   // each model's Hugging Face page
   const MODEL_URL = {
@@ -53,7 +53,7 @@
   // Data arrives as <script> twins rather than fetch(), so the page also works from file:// and
   // behind sandboxing proxies. Every request carries a stamp that changes with the data;
   // build_public.py keeps it in step.
-  const DATA_V = "98849f31";
+  const DATA_V = "72e26224";
   window.__DEMO_DATA__ = window.__DEMO_DATA__ || {};
   const pending = new Map();
   function loadData(file) {
@@ -408,8 +408,8 @@
   const LB_DS = [["global_mmlu", "Spoken Global MMLU"], ["cvqa", "Spoken CVQA"], ["crosssum", "Spoken CrossSum"], ["samsum", "Spoken SAMSum"]];
   const LB_METRIC = { accuracy: "Accuracy", bertscore: "BERTScore", consistency: "Consistency", rouge1: "ROUGE-1", rouge2: "ROUGE-2", rougeL: "ROUGE-L" };
   const LB_SHORT = { accuracy: "Acc", bertscore: "BERTScore" };
-  const LANG_ORDER = ["en", "zh", "ko", "ja", "hi", "pt", "es", "de", "fr", "it"];
-  const LANG_NAME = { en: "English", zh: "Chinese", ko: "Korean", ja: "Japanese", hi: "Hindi", pt: "Portuguese", es: "Spanish", de: "German", fr: "French", it: "Italian" };
+  const LANG_ORDER = ["en", "zhs", "ko", "ja", "hi", "pt", "es", "de", "fr", "it"];
+  const LANG_NAME = { en: "English", zhs: "Chinese (Simplified)", ko: "Korean", ja: "Japanese", hi: "Hindi", pt: "Portuguese", es: "Spanish", de: "German", fr: "French", it: "Italian" };
   let lb = null;
   const lbSort = { overall: null, detail: null };   // {col, dir}; null keeps the paper's model order
   const perf = (ds) => (ds === "global_mmlu" || ds === "cvqa" ? "accuracy" : "bertscore");

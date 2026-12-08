@@ -5,7 +5,7 @@
   const board = $("board"), cite = $("cite");
   const PANELS = ["overview", "board", "cite"];
   const overview = $("overview"), controls = $("controls");
-  let index = null, current = null, tab = "overview";
+  let index = null, current = null, tab = "overview", listenView = "item";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const dur = (s) => `${Math.round(s)} s`;
@@ -25,11 +25,11 @@
   // Scale of the two releases. Full: paper Table 1 (46,342 instances, 12,096 h; 50 voices per language).
   // Lite: the 10 designated voices per language, measured on the released audio (dataset card).
   const RELEASES = {
-    full: { items: 46342, hours: 12096, voices: 500, perLang: 50,
-      byItems: [["Global MMLU", 19690], ["SAMSum", 13386], ["CVQA", 7118], ["CrossSum", 6148]],
+    full: { items: 49302, hours: 12096, voices: 550, perLang: 50,
+      byItems: [["Global MMLU", 21659], ["SAMSum", 13386], ["CVQA", 7641], ["CrossSum", 6616]],
       byHours: [["Global MMLU", 6077], ["CrossSum", 3886], ["SAMSum", 1332], ["CVQA", 801]] },
-    lite: { items: 37393, hours: 7516, voices: 100, perLang: 10,
-      byItems: [["Global MMLU", 19690], ["CVQA", 7118], ["CrossSum", 6148], ["SAMSum", 4437]],
+    lite: { items: 40353, hours: 7516, voices: 110, perLang: 10,
+      byItems: [["Global MMLU", 21659], ["CVQA", 7641], ["CrossSum", 6616], ["SAMSum", 4437]],
       byHours: [["CrossSum", 3886], ["Global MMLU", 2020], ["SAMSum", 1227], ["CVQA", 383]] },
   };
   // each model's Hugging Face page
@@ -53,7 +53,7 @@
   // Data arrives as <script> twins rather than fetch(), so the page also works from file:// and
   // behind sandboxing proxies. Every request carries a stamp that changes with the data;
   // build_public.py keeps it in step.
-  const DATA_V = "22f8ab53";
+  const DATA_V = "98849f31";
   window.__DEMO_DATA__ = window.__DEMO_DATA__ || {};
   const pending = new Map();
   function loadData(file) {
@@ -77,11 +77,14 @@
   }
   function readHash() {
     const h = new URLSearchParams(location.hash.replace(/^#/, ""));
-    return { tab: h.get("tab"), ds: h.get("ds"), lang: h.get("lang"), spk: h.get("spk") || "all" };
+    // the two Listen tabs used to be separate; their old links still land on the right view
+    const t = h.get("tab"), old = { questions: "item", speakers: "speaker" }[t];
+    return { tab: old ? "listen" : t, view: old || (h.get("view") === "speaker" ? "speaker" : "item"),
+      ds: h.get("ds"), lang: h.get("lang"), spk: h.get("spk") || "all" };
   }
   function writeHash() {
     const h = new URLSearchParams({ tab, ds: selDs.value, lang: selLang.value });
-    if (tab === "speakers" && selSpk.value !== "all") h.set("spk", selSpk.value);
+    if (tab === "listen" && listenView === "speaker") { h.set("view", "speaker"); if (selSpk.value !== "all") h.set("spk", selSpk.value); }
     try { history.replaceState(null, "", "#" + h.toString()); } catch (_) {}
   }
 
@@ -105,8 +108,7 @@
     const cer = a.metric.toLowerCase() === "cer";
     return tip(a.row_max === 0 ? "ok" : "", `${a.metric.toUpperCase()} ${num(a.value)}`,
         cer ? "CER: character error rate" : "WER: word error rate",
-        `Transcription error against the source text. Two recognizers transcribe the recording and the lower error is kept. 0 means every ${cer ? "character" : "word"} was recognized.` + (cer ? " Used for Chinese, Japanese and Korean." : ""),
-        `This recording: ${a.n_rows} transcribed field${a.n_rows === 1 ? "" : "s"}, worst single field ${num(a.row_max)}.`)
+        `Transcription error against the source text. Two recognizers transcribe the recording and the lower error is kept. 0 means every ${cer ? "character" : "word"} was recognized.` + (cer ? " Used for Chinese, Japanese and Korean." : ""), "")
       + (v ? tip("", `ASV ${v.cosine.toFixed(2)}`, "ASV: speaker similarity", ASV_TEXT, "")
            : tip("na", "ASV n/a", "ASV: speaker similarity", ASV_TEXT, "This recording is not in the scored sample."))
       + `<span class="badge">${dur(c.duration_sec)}</span>`;
@@ -125,10 +127,16 @@
     return q.example_id;
   }
   function voiceLabel(c) {
-    if (!c.pair) return speakerName(c.speaker_id);
+    // each voice opens that speaker's own list
+    const link = (id, text) => current.speakers.some((x) => x.speaker_id === id)
+      ? `<button type="button" class="jump" data-spk="${esc(id)}" title="All recordings of speaker ${esc(id)}">${text}</button>` : text;
+    if (!c.pair) {
+      const s = current.speakers.find((x) => x.speaker_id === c.speaker_id), m = s && s.speaker_meta;
+      return link(c.speaker_id, `Speaker ${esc(c.speaker_id)}`) + (m ? `<span class="vmeta">${esc([m.gender, m.voice].filter(Boolean).join(" · "))}</span>` : "");
+    }
     const names = c.pair.map((id) => {
       const s = current.speakers.find((x) => x.speaker_id === id);
-      return s ? `${id} ${s.speaker_meta.gender}` : id;
+      return link(id, esc(s ? `${id} ${s.speaker_meta.gender}` : id));
     });
     return `Voices ${names.join(" and ")}`;
   }
@@ -197,7 +205,7 @@
       <tbody>${voiceRows(q, clips)}</tbody></table></div>`).join("")}</div>`;
   }
   function renderQuestions() {
-    view.innerHTML = current.questions.map((q) => `<article class="qcard">
+    view.innerHTML = current.questions.map((q, i) => `<article class="qcard" id="q-${i}">
       <div class="qhead"><h2>${esc(title(q))}</h2><div class="chips">${questionHeader(q)}</div></div>
       ${q.fields.summary ? `<p class="summary"><b>Reference summary.</b> ${esc(q.fields.summary)}</p>` : ""}
       ${q.fields.url ? `<p class="srclink"><a href="${esc(q.fields.url)}" target="_blank" rel="noopener">source article</a></p>` : ""}
@@ -211,17 +219,19 @@
   function renderSpeakers() {
     const wanted = selSpk.value === "all" ? current.speakers : current.speakers.filter((s) => s.speaker_id === selSpk.value);
     view.innerHTML = wanted.map((s) => {
-      const items = current.questions.map((q) => [q, q.clips.find(
-        (c) => (c.pair ? c.pair.includes(s.speaker_id) : c.speaker_id === s.speaker_id))]).filter(([, c]) => c);
+      // a conversation voice appears in several pairings; list every one
+      const items = current.questions.flatMap((q, i) => q.clips.filter(
+        (c) => (c.pair ? c.pair.includes(s.speaker_id) : c.speaker_id === s.speaker_id)).map((c) => [q, c, i]));
+      if (!items.length) return "";
       return `<section class="speaker">
         <div class="speaker-head"><h2>Speaker ${esc(s.speaker_id)}</h2>${speakerChips(s.speaker_meta)}
 </div>
-        <div class="grid">${items.map(([q, c]) => `<article class="card">
-          <h3>${esc(title(q))}</h3>
-          <audio controls preload="none" src="${url(c.audio)}"></audio>
-          <div class="badges">${scoreBadges(c)}</div>
-          <details><summary>What the audio says</summary><p class="tx">${transcriptHtml(q)}</p></details>
-        </article>`).join("")}</div></section>`;
+        <table class="spk-table byspk"><thead><tr><th>Item</th><th>Audio</th><th>Speech quality</th></tr></thead>
+        <tbody>${items.map(([q, c, i]) => `<tr>
+          <td class="what"><button type="button" class="jump" data-q="${i}" title="This item in every voice">${esc(title(q))}</button>${
+            c.pair ? `<span class="with">with voice ${esc(c.pair.find((id) => id !== s.speaker_id) || s.speaker_id)}</span>` : ""}</td>
+          <td class="aud"><audio controls preload="none" src="${url(c.audio)}"></audio></td>
+          <td class="badges">${scoreBadges(c)}</td></tr>`).join("")}</tbody></table></section>`;
     }).join("") || '<p class="empty">No speakers.</p>';
   }
 
@@ -233,9 +243,11 @@
     const isPanel = PANELS.includes(tab);
     view.hidden = isPanel;
     controls.hidden = isPanel;
-    wrapSpk.hidden = tab !== "speakers";
-    if (tab === "questions") renderQuestions();
-    else if (tab === "speakers") renderSpeakers();
+    const bySpk = tab === "listen" && listenView === "speaker";
+    wrapSpk.hidden = !bySpk;
+    document.querySelectorAll("#viewseg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === listenView)));
+    if (bySpk) renderSpeakers();
+    else if (tab === "listen") renderQuestions();
   }
 
   async function onLanguage(wantSpk) {
@@ -304,6 +316,7 @@
     if (m.dataset.kind === "mcq_image") return `${f.category || pretty(f.subject)}`;
     return `${pretty(f.subject)} · ${f.subject_category || ""}`.replace(/ · $/, "");
   }
+  const OVERVIEW_SKIP_VOICE = { samsum: "5" };
   async function renderSamples() {
     const box = $("samples");
     if (!box) return;
@@ -312,7 +325,10 @@
       const m = await loadData(l.file);
       const q = m.questions[0];
       const gender = (id) => { const sp = m.speakers.find((x) => x.speaker_id === id); return sp ? sp.speaker_meta.gender : ""; };
-      let pick = q.clips.slice(0, 3);
+      // the conversation is casual, and voice 5 reads it too formally: show the pairings without it
+      const skip = OVERVIEW_SKIP_VOICE[d.slug];
+      const casual = skip ? q.clips.filter((c) => c.pair && !c.pair.includes(skip)) : [];
+      let pick = (casual.length >= 3 ? casual : q.clips).slice(0, 3);
       if (!q.clips[0].pair) {
         const males = q.clips.filter((c) => gender(c.speaker_id) === "male");
         const females = q.clips.filter((c) => gender(c.speaker_id) === "female");
@@ -332,9 +348,9 @@
       return `<article class="sample" role="tabpanel" data-ds="${esc(d.slug)}">
         <header><div><b>${esc(d.name)}</b><span class="sub">${d.languages.length} language${d.languages.length > 1 ? "s" : ""} · showing ${esc(pretty(l.code))}</span></div></header>
         <div class="srowhead"><span class="skind">${esc(sampleKind(m, q))}</span></div>
-        <div class="sbody"><div class="stext">${q.image ? `<img class="simg2" src="${url(q.image.src)}" width="${q.image.w}" height="${q.image.h}" alt="Image for this question" loading="lazy">` : ""}<div class="spoil" data-open="true"><p class="tx clamp${d.kind === "dialogue" ? " isdlg" : ""}" aria-hidden="false">${transcriptHtmlFor(d.kind, q)}</p><button type="button" class="spoil-btn" aria-pressed="true"><span class="s-on">Listen first. Show the text</span><span class="s-off">Hide the text</span></button></div></div>
+        <div class="sbody"><div class="stext">${q.image ? `<img class="simg2" src="${url(q.image.src)}" width="${q.image.w}" height="${q.image.h}" alt="Image for this question" loading="lazy">` : ""}<div class="spoil" data-open="true"><p class="tx clamp${d.kind === "dialogue" ? " isdlg" : ""}" aria-hidden="false">${transcriptHtmlFor(d.kind, q)}</p><button type="button" class="spoil-btn" aria-pressed="true"><span class="s-on">Show the text</span><span class="s-off">Hide the text</span></button></div></div>
         <div class="voices">${rows}</div></div>
-        <a class="more" href="#tab=questions&ds=${esc(d.slug)}&lang=${esc(l.code)}" data-ds="${esc(d.slug)}" data-lang="${esc(l.code)}">All ${q.clips.length} voices with scores<span aria-hidden="true"> →</span></a>
+        <a class="more" href="#tab=listen&ds=${esc(d.slug)}&lang=${esc(l.code)}" data-ds="${esc(d.slug)}" data-lang="${esc(l.code)}">All ${q.clips.length} voices with scores<span aria-hidden="true"> →</span></a>
       </article>`;
     }));
     box.innerHTML = cards.join("");
@@ -354,7 +370,7 @@
     stabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => show(b.dataset.ds)));
     show(index.datasets[0].slug);
     box.querySelectorAll("a.more").forEach((a) => a.addEventListener("click", (e) => {
-      e.preventDefault(); goTo("questions", a.dataset.ds, a.dataset.lang);
+      e.preventDefault(); listenView = "item"; goTo("listen", a.dataset.ds, a.dataset.lang);
     }));
     const peek = $("peek"), peekBody = $("peek-body");
     box.querySelectorAll(".peek-btn").forEach((b) => b.addEventListener("click", async () => {
@@ -482,7 +498,7 @@
       Array.from({ length: 25 }, (_, i) => `<span class="${i < 5 ? "lite" : "rest"}">${person}</span>`).join("")}</div></div>`;
     return `<figcaption>Voices in each language</figcaption>
       <div class="vfig ${rel}" role="img" aria-label="${n} female and ${n} male voices per language">${side("female")}<span class="vplus">+</span>${side("male")}</div>
-      <p class="poptext vsum"><b>${n * 2}</b> voices per language × <b>10</b> languages = <b>${n * 20}</b> voices</p>
+      <p class="poptext vsum"><b>${n * 2}</b> voices per language × <b>11</b> languages = <b>${n * 22}</b> voices</p>
       <p class="poptext vnote">${full ? "Solid figures are the 10 voices also in 3MSpeechBench-Lite." : "Faded figures are the 40 voices only in the full 3MSpeechBench."}</p>`;
   }
   let release = "full";
@@ -679,6 +695,7 @@
       + `<b>${langs.size}</b> dataset and language pairs, <b>${clips}</b> recordings in all.`;
     const want = readHash();
     if (want.tab && document.querySelector(`#tabs button[data-tab="${CSS.escape(want.tab)}"]`)) tab = want.tab;
+    listenView = want.view;
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
     fill(selDs, index.datasets.map((d) => [d.slug, d.name]), want.ds);
     await onDataset(want.lang, want.spk);
@@ -692,5 +709,13 @@
   selDs.addEventListener("change", () => onDataset());
   selLang.addEventListener("change", () => onLanguage());
   selSpk.addEventListener("change", render);
+  document.querySelectorAll("#viewseg button").forEach((b) => b.addEventListener("click", () => { listenView = b.dataset.view; render(); }));
+  // the two views point at each other: a voice opens its speaker, an item title opens the item in every voice
+  view.addEventListener("click", (e) => {
+    const j = e.target.closest("button.jump");
+    if (!j) return;
+    if (j.dataset.spk) { listenView = "speaker"; selSpk.value = j.dataset.spk; render(); window.scrollTo({ top: 0 }); }
+    else { listenView = "item"; render(); const q = $("q-" + j.dataset.q); if (q) q.scrollIntoView({ block: "start" }); }
+  });
   start().catch((e) => { view.innerHTML = `<p class="empty">Failed to load manifest: ${esc(e)}</p>`; });
 })();

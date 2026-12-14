@@ -24,12 +24,14 @@
   ];
   // Scale of the two releases. Full: paper Table 1 (46,342 instances, 12,096 h; 50 voices per language).
   // Lite: the 10 designated voices per language, measured on the released audio (dataset card).
+  // Russian (added 2026-12) is still being synthesized: its planned items (1,000 MMLU, 200 CVQA, 300 CrossSum) and
+  // voices are counted, its hours are not measured yet.
   const RELEASES = {
-    full: { items: 49301, hours: 12096, voices: 550, perLang: 50,
-      byItems: [["Global MMLU", 21658], ["SAMSum", 13386], ["CVQA", 7641], ["CrossSum", 6616]],
+    full: { items: 50801, hours: 12096, voices: 600, perLang: 50,
+      byItems: [["Global MMLU", 22658], ["SAMSum", 13386], ["CVQA", 7841], ["CrossSum", 6916]],
       byHours: [["Global MMLU", 6077], ["CrossSum", 3886], ["SAMSum", 1332], ["CVQA", 801]] },
-    lite: { items: 40352, hours: 7932, voices: 110, perLang: 10,
-      byItems: [["Global MMLU", 21658], ["CVQA", 7641], ["CrossSum", 6616], ["SAMSum", 4437]],
+    lite: { items: 41852, hours: 7932, voices: 120, perLang: 10,
+      byItems: [["Global MMLU", 22658], ["CVQA", 7841], ["CrossSum", 6916], ["SAMSum", 4437]],
       byHours: [["CrossSum", 4143], ["Global MMLU", 2161], ["SAMSum", 1227], ["CVQA", 401]] },
   };
   // each model's Hugging Face page
@@ -53,7 +55,7 @@
   // Data arrives as <script> twins rather than fetch(), so the page also works from file:// and
   // behind sandboxing proxies. Every request carries a stamp that changes with the data;
   // build_public.py keeps it in step.
-  const DATA_V = "72e26224";
+  const DATA_V = "3a7f037c";
   window.__DEMO_DATA__ = window.__DEMO_DATA__ || {};
   const pending = new Map();
   function loadData(file) {
@@ -258,13 +260,13 @@
     fill(selSpk, [["all", "All speakers"], ...current.speakers.map((s) => [s.speaker_id, `Speaker ${s.speaker_id}`])], wantSpk);
     meta.textContent = [`${current.speakers.length} speakers`, `${current.questions.length} questions`,
       current.tts_engine, `${current.metric.toUpperCase()} from ${current.asr_backend}`,
-      current.scoring_profile ? `profile ${current.scoring_profile}` : null].filter(Boolean).join(" · ");
+      current.scoring_profile ? `profile ${current.scoring_profile}` : null, current.note || null].filter(Boolean).join(" · ");
     render();
   }
   async function onDataset(wantLang, wantSpk) {
     const d = index.datasets.find((x) => x.slug === selDs.value);
     const preferred = wantLang || (d.languages.some((l) => l.code === "English") ? "English" : d.languages[0].code);
-    fill(selLang, d.languages.map((l) => [l.code, `${pretty(l.code)} (${l.n_speakers} speakers)`]), preferred);
+    fill(selLang, d.languages.map((l) => [l.code, `${pretty(l.code)} (${l.n_speakers} speakers${l.preview ? ", preview" : ""})`]), preferred);
     await onLanguage(wantSpk);
   }
   function renderRules() {
@@ -498,7 +500,7 @@
       Array.from({ length: 25 }, (_, i) => `<span class="${i < 5 ? "lite" : "rest"}">${person}</span>`).join("")}</div></div>`;
     return `<figcaption>Voices in each language</figcaption>
       <div class="vfig ${rel}" role="img" aria-label="${n} female and ${n} male voices per language">${side("female")}<span class="vplus">+</span>${side("male")}</div>
-      <p class="poptext vsum"><b>${n * 2}</b> voices per language × <b>11</b> languages = <b>${n * 22}</b> voices</p>
+      <p class="poptext vsum"><b>${n * 2}</b> voices per language × <b>12</b> languages = <b>${n * 24}</b> voices</p>
       <p class="poptext vnote">${full ? "Solid figures are the 10 voices also in 3MSpeechBench-Lite." : "Faded figures are the 40 voices only in the full 3MSpeechBench."}</p>`;
   }
   let release = "full";
@@ -508,7 +510,8 @@
     document.querySelectorAll(".release button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rel === rel)));
     $("num-items").textContent = fmtN(R.items); $("num-hours").textContent = fmtN(R.hours); $("num-voices").textContent = fmtN(R.voices);
     $("fig-items").innerHTML = barsHtml("Instances by dataset", R.byItems);
-    $("fig-hours").innerHTML = barsHtml("Hours of speech by dataset", R.byHours);
+    $("fig-hours").innerHTML = barsHtml("Hours of speech by dataset", R.byHours)
+      + `<p class="poptext vnote">Russian is still being synthesized and is not in these hours yet.</p>`;
     $("fig-voices").innerHTML = voicesHtml(rel);
   }
   // A line that fills its column exactly: find the largest font size that fits (text width moves in

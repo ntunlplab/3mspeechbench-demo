@@ -24,15 +24,16 @@
   ];
   // Scale of the two releases. Full: paper Table 1 (46,342 instances, 12,096 h; 50 voices per language).
   // Lite: the 10 designated voices per language, measured on the released audio (dataset card).
-  // Russian (added 2026-12) is still being synthesized: its planned items (1,000 MMLU, 200 CVQA, 300 CrossSum) and
-  // voices are counted, its hours are not measured yet.
+  // 2026-12-17: both include Traditional Chinese and Russian. Lite hours are the durations of the released files
+  // (phase2/artifacts/hf_release). Full adds to the paper figure the measured hours of the two new languages;
+  // Russian has its ten Lite voices so far (the other 40 are being synthesized).
   const RELEASES = {
-    full: { items: 50801, hours: 12096, voices: 600, perLang: 50,
+    full: { items: 50801, hours: 13128, voices: 600, perLang: 50,
       byItems: [["Global MMLU", 22658], ["SAMSum", 13386], ["CVQA", 7841], ["CrossSum", 6916]],
-      byHours: [["Global MMLU", 6077], ["CrossSum", 3886], ["SAMSum", 1332], ["CVQA", 801]] },
-    lite: { items: 41852, hours: 7932, voices: 120, perLang: 10,
+      byHours: [["Global MMLU", 6655], ["CrossSum", 4300], ["SAMSum", 1332], ["CVQA", 841]] },
+    lite: { items: 41852, hours: 8200, voices: 120, perLang: 10,
       byItems: [["Global MMLU", 22658], ["CVQA", 7841], ["CrossSum", 6916], ["SAMSum", 4437]],
-      byHours: [["CrossSum", 4143], ["Global MMLU", 2161], ["SAMSum", 1227], ["CVQA", 401]] },
+      byHours: [["CrossSum", 4300], ["Global MMLU", 2262], ["SAMSum", 1227], ["CVQA", 411]] },
   };
   // each model's Hugging Face page
   const MODEL_URL = {
@@ -55,7 +56,7 @@
   // Data arrives as <script> twins rather than fetch(), so the page also works from file:// and
   // behind sandboxing proxies. Every request carries a stamp that changes with the data;
   // build_public.py keeps it in step.
-  const DATA_V = "3a7f037c";
+  const DATA_V = "a7d40a7c";
   window.__DEMO_DATA__ = window.__DEMO_DATA__ || {};
   const pending = new Map();
   function loadData(file) {
@@ -410,8 +411,8 @@
   const LB_DS = [["global_mmlu", "Spoken Global MMLU"], ["cvqa", "Spoken CVQA"], ["crosssum", "Spoken CrossSum"], ["samsum", "Spoken SAMSum"]];
   const LB_METRIC = { accuracy: "Accuracy", bertscore: "BERTScore", consistency: "Consistency", rouge1: "ROUGE-1", rouge2: "ROUGE-2", rougeL: "ROUGE-L" };
   const LB_SHORT = { accuracy: "Acc", bertscore: "BERTScore" };
-  const LANG_ORDER = ["en", "zhs", "ko", "ja", "hi", "pt", "es", "de", "fr", "it"];
-  const LANG_NAME = { en: "English", zhs: "Chinese (Simplified)", ko: "Korean", ja: "Japanese", hi: "Hindi", pt: "Portuguese", es: "Spanish", de: "German", fr: "French", it: "Italian" };
+  const LANG_ORDER = ["en", "zhs", "zht", "ko", "ja", "hi", "pt", "es", "de", "fr", "it", "ru"];
+  const LANG_NAME = { en: "English", zhs: "Chinese (Simplified)", zht: "Chinese (Traditional)", ru: "Russian", ko: "Korean", ja: "Japanese", hi: "Hindi", pt: "Portuguese", es: "Spanish", de: "German", fr: "French", it: "Italian" };
   let lb = null;
   const lbSort = { overall: null, detail: null };   // {col, dir}; null keeps the paper's model order
   const perf = (ds) => (ds === "global_mmlu" || ds === "cvqa" ? "accuracy" : "bertscore");
@@ -511,7 +512,7 @@
     $("num-items").textContent = fmtN(R.items); $("num-hours").textContent = fmtN(R.hours); $("num-voices").textContent = fmtN(R.voices);
     $("fig-items").innerHTML = barsHtml("Instances by dataset", R.byItems);
     $("fig-hours").innerHTML = barsHtml("Hours of speech by dataset", R.byHours)
-      + `<p class="poptext vnote">Russian is still being synthesized and is not in these hours yet.</p>`;
+      + (rel === "full" ? `<p class="poptext vnote">Russian counts its first 10 voices; the other 40 are still being synthesized.</p>` : "");
     $("fig-voices").innerHTML = voicesHtml(rel);
   }
   // A line that fills its column exactly: find the largest font size that fits (text width moves in

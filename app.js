@@ -18,22 +18,20 @@
   // [label, url, icon]
   const LINKS = [
     ["Paper", "", "Paper"],
-    ["3MSpeechBench", "", "Dataset"],
+    ["3MSpeechBench", "https://huggingface.co/datasets/ntunlplab/3MSpeechBench", "Dataset"],
     ["3MSpeechBench-Lite", "https://huggingface.co/datasets/ntunlplab/3MSpeechBench-Lite", "Dataset"],
     ["Code", "https://github.com/ntunlplab/3mspeechbench", "Code"],
   ];
-  // Scale of the two releases. Full: paper Table 1 (46,342 instances, 12,096 h; 50 voices per language).
-  // Lite: the 10 designated voices per language, measured on the released audio (dataset card).
-  // 2026-12-17: both include Traditional Chinese and Russian. Lite hours are the durations of the released files
-  // (phase2/artifacts/hf_release). Full adds to the paper figure the measured hours of the two new languages;
-  // Russian has its ten Lite voices so far (the other 40 are being synthesized).
+  // Scale of the two releases, both measured on the released audio (Hugging Face dataset cards).
+  // Full: all 50 voices per language (ntunlplab/3MSpeechBench); multiple-choice hours are the full spoken input.
+  // Lite: the 10 evaluation voices per language (ntunlplab/3MSpeechBench-Lite). 2026-12-31: same items in both.
   const RELEASES = {
-    full: { items: 50801, hours: 13128, voices: 600, perLang: 50,
-      byItems: [["Global MMLU", 22658], ["SAMSum", 13386], ["CVQA", 7841], ["CrossSum", 6916]],
-      byHours: [["Global MMLU", 6655], ["CrossSum", 4300], ["SAMSum", 1332], ["CVQA", 841]] },
-    lite: { items: 41852, hours: 8200, voices: 120, perLang: 10,
-      byItems: [["Global MMLU", 22658], ["CVQA", 7841], ["CrossSum", 6916], ["SAMSum", 4437]],
-      byHours: [["CrossSum", 4300], ["Global MMLU", 2262], ["SAMSum", 1227], ["CVQA", 411]] },
+    full: { items: 43341, hours: 38427, voices: 600, perLang: 50,
+      byItems: [["Global MMLU", 23627], ["CVQA", 7841], ["CrossSum", 7436], ["SAMSum", 4437]],
+      byHours: [["CrossSum", 23258], ["Global MMLU", 11604], ["CVQA", 2338], ["SAMSum", 1227]] },
+    lite: { items: 43341, hours: 8565, voices: 120, perLang: 10,
+      byItems: [["Global MMLU", 23627], ["CVQA", 7841], ["CrossSum", 7436], ["SAMSum", 4437]],
+      byHours: [["CrossSum", 4574], ["Global MMLU", 2353], ["SAMSum", 1227], ["CVQA", 411]] },
   };
   // each model's Hugging Face page
   const MODEL_URL = {
@@ -56,7 +54,7 @@
   // Data arrives as <script> twins rather than fetch(), so the page also works from file:// and
   // behind sandboxing proxies. Every request carries a stamp that changes with the data;
   // build_public.py keeps it in step.
-  const DATA_V = "a7d40a7c";
+  const DATA_V = "650a82f1";
   window.__DEMO_DATA__ = window.__DEMO_DATA__ || {};
   const pending = new Map();
   function loadData(file) {

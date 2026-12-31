@@ -18,7 +18,7 @@
   // [label, url, icon]
   const LINKS = [
     ["Paper", "", "Paper"],
-    ["3MSpeechBench", "https://huggingface.co/datasets/ntunlplab/3MSpeechBench", "Dataset"],
+    ["3MSpeechBench", "", "Dataset"],   // https://huggingface.co/datasets/ntunlplab/3MSpeechBench once uploaded
     ["3MSpeechBench-Lite", "https://huggingface.co/datasets/ntunlplab/3MSpeechBench-Lite", "Dataset"],
     ["Code", "https://github.com/ntunlplab/3mspeechbench", "Code"],
   ];

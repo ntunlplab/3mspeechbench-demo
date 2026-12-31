@@ -26,9 +26,9 @@
   // Full: all 50 voices per language (ntunlplab/3MSpeechBench); multiple-choice hours are the full spoken input.
   // Lite: the 10 evaluation voices per language (ntunlplab/3MSpeechBench-Lite). 2026-12-31: same items in both.
   const RELEASES = {
-    full: { items: 43341, hours: 38427, voices: 600, perLang: 50,
+    full: { items: 43341, hours: 38353, voices: 600, perLang: 50,
       byItems: [["Global MMLU", 23627], ["CVQA", 7841], ["CrossSum", 7436], ["SAMSum", 4437]],
-      byHours: [["CrossSum", 23258], ["Global MMLU", 11604], ["CVQA", 2338], ["SAMSum", 1227]] },
+      byHours: [["CrossSum", 23258], ["Global MMLU", 11591], ["CVQA", 2277], ["SAMSum", 1227]] },
     lite: { items: 43341, hours: 8565, voices: 120, perLang: 10,
       byItems: [["Global MMLU", 23627], ["CVQA", 7841], ["CrossSum", 7436], ["SAMSum", 4437]],
       byHours: [["CrossSum", 4574], ["Global MMLU", 2353], ["SAMSum", 1227], ["CVQA", 411]] },

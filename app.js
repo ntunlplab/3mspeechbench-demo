@@ -27,7 +27,7 @@
   // Lite: the 10 evaluation voices per language (ntunlplab/3MSpeechBench-Lite). 2026-12-31: same items in both.
   // 2027-01-02: SAMSum is not released (CC BY-NC-ND 4.0, until its authors agree), so it is left out of both.
   const RELEASES = {
-    full: { items: 38904, hours: 37126, voices: 600, perLang: 50,
+    full: { items: 38904, hours: 37125, voices: 600, perLang: 50,
       byItems: [["Global MMLU", 23627], ["CVQA", 7841], ["CrossSum", 7436]],
       byHours: [["CrossSum", 23258], ["Global MMLU", 11591], ["CVQA", 2277]] },
     lite: { items: 38904, hours: 7338, voices: 120, perLang: 10,

@@ -25,13 +25,14 @@
   // Scale of the two releases, both measured on the released audio (Hugging Face dataset cards).
   // Full: all 50 voices per language (ntunlplab/3MSpeechBench); multiple-choice hours are the full spoken input.
   // Lite: the 10 evaluation voices per language (ntunlplab/3MSpeechBench-Lite). 2026-12-31: same items in both.
+  // 2027-01-02: SAMSum is not released (CC BY-NC-ND 4.0, until its authors agree), so it is left out of both.
   const RELEASES = {
-    full: { items: 43341, hours: 38353, voices: 600, perLang: 50,
-      byItems: [["Global MMLU", 23627], ["CVQA", 7841], ["CrossSum", 7436], ["SAMSum", 4437]],
-      byHours: [["CrossSum", 23258], ["Global MMLU", 11591], ["CVQA", 2277], ["SAMSum", 1227]] },
-    lite: { items: 43341, hours: 8565, voices: 120, perLang: 10,
-      byItems: [["Global MMLU", 23627], ["CVQA", 7841], ["CrossSum", 7436], ["SAMSum", 4437]],
-      byHours: [["CrossSum", 4574], ["Global MMLU", 2353], ["SAMSum", 1227], ["CVQA", 411]] },
+    full: { items: 38904, hours: 37126, voices: 600, perLang: 50,
+      byItems: [["Global MMLU", 23627], ["CVQA", 7841], ["CrossSum", 7436]],
+      byHours: [["CrossSum", 23258], ["Global MMLU", 11591], ["CVQA", 2277]] },
+    lite: { items: 38904, hours: 7338, voices: 120, perLang: 10,
+      byItems: [["Global MMLU", 23627], ["CVQA", 7841], ["CrossSum", 7436]],
+      byHours: [["CrossSum", 4574], ["Global MMLU", 2353], ["CVQA", 411]] },
   };
   // each model's Hugging Face page
   const MODEL_URL = {
@@ -54,7 +55,7 @@
   // Data arrives as <script> twins rather than fetch(), so the page also works from file:// and
   // behind sandboxing proxies. Every request carries a stamp that changes with the data;
   // build_public.py keeps it in step.
-  const DATA_V = "650a82f1";
+  const DATA_V = "fb3f26a0";
   window.__DEMO_DATA__ = window.__DEMO_DATA__ || {};
   const pending = new Map();
   function loadData(file) {
